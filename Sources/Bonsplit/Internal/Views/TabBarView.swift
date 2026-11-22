@@ -302,8 +302,9 @@ struct CollapsedTabCloseButton: View {
         Button {
             Self.close(tab: tab, pane: pane, controller: controller)
         } label: {
-            Text("×")
-                .font(.system(size: 12, weight: .regular))
+            // c12: the close-pane button's glyph and size.
+            Image(systemName: "xmark")
+                .font(.system(size: appearance.splitToolbarButtonIconSize))
                 .foregroundStyle(
                     isHovered
                         ? (ink ?? TabBarColors.activeText(for: appearance))

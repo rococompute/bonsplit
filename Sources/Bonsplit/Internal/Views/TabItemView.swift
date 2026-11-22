@@ -1181,8 +1181,9 @@ struct TabItemView: View {
                     Button {
                         onClose()
                     } label: {
-                        Text("×")
-                            .font(.system(size: 12, weight: .regular))
+                        // c12: the close-pane button's glyph and size.
+                        Image(systemName: "xmark")
+                            .font(.system(size: appearance.splitToolbarButtonIconSize))
                             .foregroundStyle(
                                 isCloseHovered
                                     ? activeInk
