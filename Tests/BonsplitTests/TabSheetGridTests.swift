@@ -193,7 +193,7 @@ final class TabSheetGridTests: XCTestCase {
 
     func testTabStripKeepsRoomForTabsBeforeFolding() {
         XCTAssertEqual(TabStripLayout.minTabsRoom, 150)
-        XCTAssertEqual(TabCountCellMetrics.width, 64)
+        XCTAssertEqual(TabCountCellMetrics.width, 28)
     }
 
     @MainActor

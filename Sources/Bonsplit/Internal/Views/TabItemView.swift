@@ -868,18 +868,6 @@ struct TabItemView: View {
                     .onChange(of: tab.icon) { _ in updateGlobeFallback() }
                 }
 
-                if let number = tab.numberLabel(showOrdinals: appearance.showTabOrdinals) {
-                    Text(number)
-                        .font(.system(size: appearance.tabTitleFontSize - 2, weight: .bold, design: .monospaced))
-                        .foregroundStyle(
-                            isSelected
-                                ? (customAccentNSColor() == nil ? TabBarColors.activeIndicator(for: appearance) : activeInk)
-                                : inactiveInk.opacity(0.75)
-                        )
-                        .lineLimit(1)
-                        .saturation(saturation)
-                }
-
                 Text(tab.title)
                     .font(.system(size: appearance.tabTitleFontSize, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)

@@ -293,6 +293,9 @@ extension BonsplitConfiguration {
         /// (between tabs↔new-surface, and between new-surface↔split-actions).
         public var splitToolbarSeparatorHeight: CGFloat
 
+        /// Native font name for the tab count; nil uses the system monospace font.
+        public var tabCountFontName: String? = nil
+
         // MARK: - Split View
 
         /// Minimum width of a pane

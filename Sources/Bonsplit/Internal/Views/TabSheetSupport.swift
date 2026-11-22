@@ -256,27 +256,25 @@ struct TabSheetAgeText: View {
 // MARK: - Count cell
 
 enum TabCountCellMetrics {
-    static let width: CGFloat = 64
-}
+    static let width: CGFloat = 28
+    static let spacing: CGFloat = 2
 
-/// A bold stroked chevron, 12×8 at 2.4pt: the cell's disclosure mark.
-struct TabCountChevron: View {
-    var body: some View {
-        Path { path in
-            path.move(to: CGPoint(x: 1.5, y: 1.5))
-            path.addLine(to: CGPoint(x: 6, y: 6))
-            path.addLine(to: CGPoint(x: 10.5, y: 1.5))
-        }
-        .stroke(style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
-        .frame(width: 12, height: 8)
+    static func font(size: CGFloat, name: String?) -> NSFont {
+        if let name, let font = NSFont(name: name, size: size) { return font }
+        return NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+    }
+
+    static func width(for count: Int, fontSize: CGFloat, fontName: String? = nil) -> CGFloat {
+        let font = font(size: fontSize, name: fontName)
+        let numberWidth = ceil((String(count) as NSString).size(withAttributes: [.font: font]).width)
+        return max(width, 12 + spacing + numberWidth)
     }
 }
 
-/// The count cell: attention dot, chevron, then the number (`● ⌄ 6`). One
-/// primitive shared by every tier at a fixed width; the dot's slot is always
-/// reserved so nothing shifts when it appears. It sits in the bar's own colour
-/// family and only goes gold while the sheet is open. Draws only; the host
-/// attaches the tap.
+/// The count cell: chevron and number, with an attention dot above the chevron.
+/// The dot adds no layout space, so appearing activity never shifts the label.
+/// The cell grows for longer counts. Its idle background is clear; it only
+/// goes gold while the sheet is open. Draws only; the host attaches the tap.
 struct TabCountCell: View {
     let count: Int
     let hasBackgroundActivity: Bool
@@ -287,37 +285,53 @@ struct TabCountCell: View {
     let height: CGFloat
 
     var body: some View {
-        let palette = TabBarColors.sheetPalette(for: appearance)
         let openInk = Color(white: 0.1)
-        HStack(spacing: 6) {
-            Circle()
-                .fill(isOpen
-                    ? openInk
-                    : (hasBackgroundWaiting
-                        ? TabBarColors.activity(.waiting, for: appearance)
-                        : TabBarColors.notificationBadge(for: appearance)))
-                .frame(width: 6, height: 6)
-                .opacity(hasBackgroundActivity ? 1 : 0)
-            TabCountChevron()
+        HStack(spacing: TabCountCellMetrics.spacing) {
+            Image(systemName: "chevron.down")
+                .frame(width: 12)
+                .overlay(alignment: .top) {
+                    Circle()
+                        .fill(isOpen
+                            ? openInk
+                            : (hasBackgroundWaiting
+                                ? TabBarColors.activity(.waiting, for: appearance)
+                                : TabBarColors.notificationBadge(for: appearance)))
+                        .frame(width: 6, height: 6)
+                        .offset(y: -7)
+                        .opacity(hasBackgroundActivity ? 1 : 0)
+                        .allowsHitTesting(false)
+                }
             Text("\(count)")
-                .font(.system(size: appearance.tabTitleFontSize, weight: .heavy))
-                .monospacedDigit()
+                .font(Font(TabCountCellMetrics.font(
+                    size: appearance.splitToolbarButtonIconSize,
+                    name: appearance.tabCountFontName
+                )))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(minWidth: 14, alignment: .leading)
         }
-        .foregroundStyle(isOpen ? openInk : palette.text)
-        .frame(width: TabCountCellMetrics.width, height: height)
+        .font(.system(size: appearance.splitToolbarButtonIconSize))
+        .foregroundStyle(isOpen ? openInk : TabBarColors.splitActionIcon(for: appearance, isPressed: false))
+        // The following toolbar separator supplies the trailing spacing.
+        .frame(
+            width: TabCountCellMetrics.width(
+                for: count,
+                fontSize: appearance.splitToolbarButtonIconSize,
+                fontName: appearance.tabCountFontName
+            ),
+            height: height,
+            alignment: .leading
+        )
         .background(
             isOpen
                 ? TabBarColors.activeIndicator(for: appearance)
-                : (isHovered ? palette.countCellHover : palette.countCell)
+                : Color.primary.opacity(isHovered ? 0.09 : 0)
         )
         .overlay(alignment: .leading) {
-            Rectangle().fill(TabBarColors.separator(for: appearance)).frame(width: 1)
-        }
-        .overlay(alignment: .trailing) {
-            Rectangle().fill(TabBarColors.separator(for: appearance)).frame(width: 1)
+            Rectangle()
+                .fill(TabBarColors.separator(for: appearance))
+                .frame(width: 1, height: appearance.splitToolbarSeparatorHeight)
+                .allowsHitTesting(false)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TabSheetFormat.localized("tabBar.collapsedHeader.accessibilityLabel", "Show all tabs"))

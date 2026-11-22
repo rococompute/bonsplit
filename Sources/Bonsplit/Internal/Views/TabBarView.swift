@@ -499,19 +499,26 @@ struct TabBarView<TrailingAccessory: View>: View {
         )
     }
 
+    private var countCellWidth: CGFloat {
+        TabCountCellMetrics.width(
+            for: pane.tabs.count,
+            fontSize: appearance.splitToolbarButtonIconSize,
+            fontName: appearance.tabCountFontName
+        )
+    }
+
     private func resolvedEffectiveChromeWidth(
         trailingAccessoryWidth: CGFloat,
         splitButtonsIntrinsicWidth: CGFloat
     ) -> CGFloat {
         let internalSplitButtonsWidth = showSplitButtons ? splitButtonsIntrinsicWidth : 0
         let measuredWidth = max(max(0, trailingAccessoryWidth), max(0, internalSplitButtonsWidth))
-        // The count cell always sits at the left of the chrome, so its fixed
-        // width is part of every measured result. The stored fallback (its
-        // initial value included) already carries it.
+        // The count cell always sits at the left of the chrome. Include its
+        // current width so longer counts retain room without a fixed inset.
         guard measuredWidth > 0 else {
-            return showSplitButtons ? max(0, effectiveChromeWidth) : TabCountCellMetrics.width
+            return showSplitButtons ? max(0, effectiveChromeWidth) : countCellWidth
         }
-        return measuredWidth + TabCountCellMetrics.width
+        return measuredWidth + countCellWidth
     }
 
     /// The tabs whose frames the strip measures: the selected one, the one lit by
@@ -683,7 +690,7 @@ struct TabBarView<TrailingAccessory: View>: View {
 
     // MARK: - Rail bar
 
-    /// The bar while an area's rail is open: the visible tab's `Tab N · title`,
+    /// The bar while an area's rail is open: the visible tab's title,
     /// the count cell (gold, closing the rail) and the controls. The strip is
     /// hidden; the rail replaces it. Too narrow for the controls, they move to
     /// the top of the rail.
@@ -692,7 +699,6 @@ struct TabBarView<TrailingAccessory: View>: View {
         let ruleHeight = isFocused ? appearance.tabActiveIndicatorHeight : 1
         let blockHeight = max(0, appearance.tabBarHeight - ruleHeight)
         let tab = activeTab
-        let number = tab?.displayOrdinal.map { TabSheetFormat.tabLabel($0) }
         let title = tab?.detail?.title.flatMap { $0.isEmpty ? nil : $0 } ?? tab?.title ?? ""
         // A colored tab fills its title and close like the tab it stands for.
         let fill = TabItemStyling.customFill(tab?.customColorHex)
@@ -705,7 +711,7 @@ struct TabBarView<TrailingAccessory: View>: View {
                 } else if let tab, let glyph = tab.kindGlyph {
                     collapsedKindGlyph(glyph)
                 }
-                Text([number, title].compactMap { $0 }.joined(separator: " · "))
+                Text(title)
                     .font(.system(size: appearance.tabTitleFontSize, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -736,12 +742,6 @@ struct TabBarView<TrailingAccessory: View>: View {
             }
             .frame(width: Self.railBarCloseWidth, height: blockHeight)
             .background(blockFill)
-            .overlay(alignment: .trailing) {
-                Rectangle()
-                    .fill(TabBarColors.separator(for: appearance))
-                    .frame(width: 1, height: max(0, blockHeight - 12))
-                    .allowsHitTesting(false)
-            }
 
             TabCountCell(
                 count: pane.tabs.count,
@@ -787,7 +787,7 @@ struct TabBarView<TrailingAccessory: View>: View {
 
     private var railBarLacksRoomForControls: Bool {
         let minTitleRoom: CGFloat = 110
-        return barWidth - 8 - TabCountCellMetrics.width - Self.railBarCloseWidth - estimatedChromeWidth < minTitleRoom
+        return barWidth - 8 - countCellWidth - Self.railBarCloseWidth - estimatedChromeWidth < minTitleRoom
     }
 
     // MARK: - Horizontal Tab Strip (default / wide layout)
@@ -1102,12 +1102,6 @@ struct TabBarView<TrailingAccessory: View>: View {
         return pane.tabs.contains { $0.id != activeId && $0.activityState == .waiting }
     }
 
-    /// Width the mono tab number takes in the strip (digits plus its gap).
-    private func numberSlotWidth(for tab: TabItem) -> CGFloat {
-        guard let label = tab.numberLabel(showOrdinals: appearance.showTabOrdinals) else { return 0 }
-        return CGFloat(label.count) * (appearance.tabTitleFontSize - 2) * 0.62 + appearance.tabContentSpacing
-    }
-
     private func measuredTitleWidth(_ title: String, bold: Bool) -> CGFloat {
         let weight: NSFont.Weight = bold ? .semibold : .regular
         let font = NSFont.systemFont(ofSize: appearance.tabTitleFontSize, weight: weight)
@@ -1138,13 +1132,14 @@ struct TabBarView<TrailingAccessory: View>: View {
         if splitButtonsIntrinsicWidth > 0 {
             return splitButtonsIntrinsicWidth + max(0, trailingAccessoryWidth)
         }
-        let buttonCount: CGFloat = 8        // A, terminal, browser, markdown, split→, split↓, +, ✕
+        // Terminal, split right/down, new tab, close pane, and optional browser.
+        let buttonCount: CGFloat = 5 + (controller.configuration.showsBrowserSpawnButton ? 1 : 0)
         let separatorCount: CGFloat = 2
         let itemCount = buttonCount + separatorCount
         let buttons = buttonCount * appearance.splitToolbarButtonFrameSize
         let separators = separatorCount * (1 + 16)      // 1pt rule + 8pt padding per side
         let interItemSpacing: CGFloat = 2 * max(0, itemCount - 1)
-        let outerPadding: CGFloat = 6 + 8
+        let outerPadding: CGFloat = 8
         return buttons + separators + interItemSpacing + outerPadding + max(0, trailingAccessoryWidth)
     }
 
@@ -1165,7 +1160,6 @@ struct TabBarView<TrailingAccessory: View>: View {
                     tab.title,
                     bold: pane.selectedTabId == tab.id
                 )
-                + numberSlotWidth(for: tab)
             total += min(maxW, max(floor, natural))
         }
         if pane.tabs.count > 1 {
@@ -1191,7 +1185,7 @@ struct TabBarView<TrailingAccessory: View>: View {
         }
         let hysteresis: CGFloat = 28
         let trailingSlack: CGFloat = 8
-        let roomForTabs = availableWidth - trailingSlack - estimatedChromeWidth - TabCountCellMetrics.width
+        let roomForTabs = availableWidth - trailingSlack - estimatedChromeWidth - countCellWidth
         let need = min(TabStripLayout.minTabsRoom, desiredTabsWidth)
 
         var target = layoutTier
@@ -1328,12 +1322,6 @@ struct TabBarView<TrailingAccessory: View>: View {
                     collapsedKindGlyph(glyph)
                 }
 
-                if let number = activeTab?.numberLabel(showOrdinals: appearance.showTabOrdinals) {
-                    Text(number)
-                        .font(.system(size: appearance.tabTitleFontSize - 2, weight: .bold, design: .monospaced))
-                        .foregroundStyle(ink ?? gold)
-                }
-
                 Text(activeTab?.title ?? "")
                     .font(.system(size: appearance.tabTitleFontSize, weight: .semibold))
                     .lineLimit(1)
@@ -1351,7 +1339,7 @@ struct TabBarView<TrailingAccessory: View>: View {
             // folded area can always close its tab without opening the sheet.
             // A Button takes its own click ahead of the bar's tap gesture. The
             // slot is always laid out (empty for a pinned tab) so the title
-            // never shifts, and a rule keeps it apart from the count cell.
+            // never shifts. The count cell draws its own leading separator.
             Group {
                 if let tab = activeTab, !tab.isPinned {
                     CollapsedTabCloseButton(
@@ -1368,10 +1356,6 @@ struct TabBarView<TrailingAccessory: View>: View {
             }
             .frame(width: SimplifiedTabGeometry.closeHitSize.width, height: blockHeight)
             .background { if let fill { Color(nsColor: fill) } }
-            Rectangle()
-                .fill(TabBarColors.separator(for: appearance))
-                .frame(width: 1, height: max(0, blockHeight - 12))
-                .allowsHitTesting(false)
 
             TabCountCell(
                 count: pane.tabs.count,
@@ -1791,16 +1775,16 @@ struct TabBarView<TrailingAccessory: View>: View {
         let canClosePane = controller.allPaneIds.count > 1
             || controller.configuration.allowCloseLastPane
         HStack(spacing: 2) {
-            // Separator between the tabs and the surface-spawn toolbar. Keeps
-            // the rightmost tab's close (×) glyph from crowding into the A
-            // button and makes the two regions visually distinct.
-            splitButtonsGroupSeparator
-
-            AgentSpawnButtonCluster(
-                controller: controller,
-                paneId: pane.id,
+            SplitToolbarButton(
+                systemImage: "plus",
+                tooltip: tooltips.newTab,
                 appearance: appearance
-            )
+            ) {
+                controller.requestNewTab(kind: "newTab", inPane: pane.id)
+            }
+
+            // Separate the count/new-tab controls from terminal/browser creation.
+            splitButtonsGroupSeparator
 
             SplitToolbarButton(
                 systemImage: "terminal",
@@ -1817,16 +1801,6 @@ struct TabBarView<TrailingAccessory: View>: View {
                     appearance: appearance
                 ) {
                     controller.requestNewTab(kind: "browser", inPane: pane.id)
-                }
-            }
-
-            if controller.configuration.showsMarkdownSpawnButton {
-                SplitToolbarButton(
-                    systemImage: "doc.text",
-                    tooltip: tooltips.newMarkdown,
-                    appearance: appearance
-                ) {
-                    controller.requestNewTab(kind: "markdown", inPane: pane.id)
                 }
             }
 
@@ -1851,14 +1825,6 @@ struct TabBarView<TrailingAccessory: View>: View {
             }
 
             SplitToolbarButton(
-                systemImage: "plus",
-                tooltip: tooltips.newTab,
-                appearance: appearance
-            ) {
-                controller.requestNewTab(kind: "newTab", inPane: pane.id)
-            }
-
-            SplitToolbarButton(
                 systemImage: "xmark",
                 tooltip: tooltips.closePane,
                 appearance: appearance,
@@ -1867,7 +1833,6 @@ struct TabBarView<TrailingAccessory: View>: View {
                 controller.requestClosePane(pane.id)
             }
         }
-        .padding(.leading, 6)
         .padding(.trailing, 8)
     }
 
