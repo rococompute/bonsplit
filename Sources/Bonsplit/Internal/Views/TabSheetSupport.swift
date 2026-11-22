@@ -350,13 +350,14 @@ struct TabCountCell: View {
                 .fixedSize()
                 .padding(.horizontal, glyphInset)
         }
-        // Hover lights the chevron and number the way a toolbar button lights
-        // its glyph: a rounded rect of the button's height, inside the cell's
-        // gaps, never the cell's full height or the divider beside it.
+        // Hover and open share the same rounded glyph-sized highlight, inside
+        // the cell's gaps. Opening changes its colour, not its bounds.
         .frame(height: buttonFrame)
         .background(
             RoundedRectangle(cornerRadius: 4)
-                .fill(Color.primary.opacity(isHovered && !isOpen ? 0.09 : 0))
+                .fill(isOpen
+                    ? TabBarColors.activeIndicator(for: appearance)
+                    : Color.primary.opacity(isHovered ? 0.09 : 0))
         )
         .padding(.leading, TabCountCellMetrics.dividerGap)
         .font(.system(size: iconSize))
@@ -366,7 +367,6 @@ struct TabCountCell: View {
             height: height,
             alignment: .leading
         )
-        .background(isOpen ? TabBarColors.activeIndicator(for: appearance) : Color.clear)
         .overlay(alignment: .leading) {
             Rectangle()
                 .fill(TabBarColors.separator(for: appearance))
