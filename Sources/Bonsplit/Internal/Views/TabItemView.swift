@@ -1605,15 +1605,10 @@ struct TabItemView: View {
                     .frame(maxHeight: .infinity, alignment: .bottom)
             }
 
+            // c12: only the selected label has a border; the others draw none
+            // (no trailing divider) and show only their hover fill.
             if isSelected {
                 SelectedTabOutline(appearance: appearance, isFocused: isFocusedPane)
-            } else {
-                HStack {
-                    Spacer()
-                    Rectangle()
-                        .fill(TabBarColors.separator(for: appearance))
-                        .frame(width: 1)
-                }
             }
         }
     }
