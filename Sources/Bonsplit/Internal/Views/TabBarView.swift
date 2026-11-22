@@ -433,6 +433,12 @@ struct TabBarView<TrailingAccessory: View>: View {
         controller.configuration.appearance
     }
 
+    /// Reserve the thicker focus rule in every pane. Focus changes its paint,
+    /// never the height or vertical centre of the controls above it.
+    private var barContentHeight: CGFloat {
+        max(0, appearance.tabBarHeight - max(1, appearance.tabActiveIndicatorHeight))
+    }
+
     private var showsControlShortcutHints: Bool {
         isFocused && controlKeyMonitor.isShortcutHintVisible
     }
@@ -693,8 +699,7 @@ struct TabBarView<TrailingAccessory: View>: View {
     /// the top of the rail.
     private var railBar: some View {
         let palette = sheetPalette
-        let ruleHeight = isFocused ? appearance.tabActiveIndicatorHeight : 1
-        let blockHeight = max(0, appearance.tabBarHeight - ruleHeight)
+        let blockHeight = barContentHeight
         let tab = activeTab
         let title = tab?.detail?.title.flatMap { $0.isEmpty ? nil : $0 } ?? tab?.title ?? ""
         // A colored tab fills its title and close like the tab it stands for.
@@ -762,7 +767,8 @@ struct TabBarView<TrailingAccessory: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: appearance.tabBarHeight)
+        .frame(height: blockHeight)
+        .frame(height: appearance.tabBarHeight, alignment: .top)
         .background(collapsedBarBackground)
         .background(TabBarDragAndHoverView(
             isMinimalMode: isMinimalMode,
@@ -984,7 +990,8 @@ struct TabBarView<TrailingAccessory: View>: View {
                             }
                         }
                     }
-                    .padding(.bottom, 1)
+                    .frame(height: barContentHeight)
+                    .frame(height: appearance.tabBarHeight, alignment: .top)
                     .opacity(shouldShow ? 1 : 0)
                     .allowsHitTesting(shouldShow)
                     .animation(.easeInOut(duration: 0.14), value: shouldShow)
@@ -1271,7 +1278,6 @@ struct TabBarView<TrailingAccessory: View>: View {
     /// chrome, so it holds one spot whatever the tabs do. Tapping it opens the
     /// same sheet as the collapsed header.
     private var fullTierCountCell: some View {
-        let ruleHeight = isFocused ? appearance.tabActiveIndicatorHeight : 1
         return TabCountCell(
             count: pane.tabs.count,
             hasBackgroundActivity: hasBackgroundActivity,
@@ -1279,7 +1285,7 @@ struct TabBarView<TrailingAccessory: View>: View {
             isOpen: isCountOpen,
             isHovered: isCountCellHovered,
             appearance: appearance,
-            height: max(0, appearance.tabBarHeight - ruleHeight)
+            height: barContentHeight
         )
         .onHover { isCountCellHovered = $0 }
         .frame(maxHeight: .infinity, alignment: .top)
@@ -1304,8 +1310,7 @@ struct TabBarView<TrailingAccessory: View>: View {
     private var collapsedHeaderBlock: some View {
         let palette = sheetPalette
         let isBlockLinked = isDropdownOpen && activeTab.map { controller.linkedHoverTabId == $0.id } == true
-        let ruleHeight = isFocused ? appearance.tabActiveIndicatorHeight : 1
-        let blockHeight = max(0, appearance.tabBarHeight - ruleHeight)
+        let blockHeight = barContentHeight
         let gold = TabBarColors.activeIndicator(for: appearance)
         let isDropHot = splitViewController.draggingTab != nil && dropTargetIndex == pane.tabs.count
         // A colored tab fills its title and close like the tab it stands for.
