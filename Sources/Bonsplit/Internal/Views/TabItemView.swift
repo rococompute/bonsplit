@@ -275,15 +275,16 @@ enum SimplifiedTabGeometry {
     static let closeTrailingInset: CGFloat = 3
 }
 
-/// The selected label joins its panel below: top and sides, with no bottom rule.
+/// A label's top and sides leave the rule below it untouched.
 struct SelectedTabOutline: View {
     let appearance: BonsplitConfiguration.Appearance
     let isFocused: Bool
+    var tint: Color? = nil
 
     static func thickness(focused: Bool) -> CGFloat { focused ? 2 : 1 }
 
     var body: some View {
-        let color = TabBarColors.paneBorder(for: appearance, focused: isFocused)
+        let color = tint ?? TabBarColors.paneBorder(for: appearance, focused: isFocused)
         let thickness = Self.thickness(focused: isFocused)
         ZStack(alignment: .top) {
             HStack(spacing: 0) {
@@ -788,6 +789,10 @@ struct TabItemView: View {
         accessibleTabContent
     }
 
+    private var showsHoverOutline: Bool {
+        (isHovered || isLinkedHover) && (!isSelected || !isFocusedPane)
+    }
+
     private var laidOutTabContent: some View {
         tabContent
             .padding(.leading, useSimplifiedTabUX ? 0 : appearance.tabHorizontalPadding)
@@ -800,7 +805,24 @@ struct TabItemView: View {
                 maxHeight: appearance.tabItemHeight
             )
             .padding(.bottom, isSelected ? 1 : 0)
-            .background(tabBackground.saturation(customAccentNSColor() == nil ? saturation : 1))
+            .background(
+                tabBackground
+                    // Keep every unselected tab's fill off the pane's top rule.
+                    .padding(.bottom, isSelected ? 0 : SelectedTabOutline.thickness(focused: isFocusedPane))
+                    .saturation(customAccentNSColor() == nil ? saturation : 1)
+            )
+            .overlay {
+                if isSelected || showsHoverOutline {
+                    // Draw after desaturation so inactive panes can preview blue
+                    // edges without changing their grey rule below the tabs.
+                    SelectedTabOutline(
+                        appearance: appearance,
+                        isFocused: isSelected && isFocusedPane,
+                        tint: showsHoverOutline ? TabBarColors.activeIndicator(for: appearance).opacity(0.25) : nil
+                    )
+                    .padding(.bottom, isSelected ? 0 : SelectedTabOutline.thickness(focused: isFocusedPane))
+                }
+            }
             .overlay {
                 Rectangle()
                     .fill(TabBarColors.activeIndicator(for: appearance).opacity(flashOpacity))
@@ -1598,19 +1620,6 @@ struct TabItemView: View {
                 Color.clear
             }
 
-            // The selected label stays open to its content, even during linked hover.
-            if isLinkedHover && !isSelected {
-                Rectangle()
-                    .fill(activeInk)
-                    .frame(height: 2)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-
-            // c12: only the selected label has a border; the others draw none
-            // (no trailing divider) and show only their hover fill.
-            if isSelected {
-                SelectedTabOutline(appearance: appearance, isFocused: isFocusedPane)
-            }
         }
     }
 
