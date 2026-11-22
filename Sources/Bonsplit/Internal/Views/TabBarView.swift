@@ -1023,6 +1023,10 @@ struct TabBarView<TrailingAccessory: View>: View {
             isSheetOpen: isDropdownOpen
         ))
         .background(tabBarBackground)
+        .overlay(alignment: .bottom) {
+            // Keep the pane rule above tab fills and close-button hover backgrounds.
+            paneTopBorder
+        }
         .background(TabBarDragAndHoverView(
             isMinimalMode: isMinimalMode,
             onHoverChanged: { isHoveringTabBar = $0 }
@@ -1951,9 +1955,6 @@ struct TabBarView<TrailingAccessory: View>: View {
 
         Rectangle()
             .fill(barFill)
-            .overlay(alignment: .bottom) {
-                paneTopBorder
-            }
     }
 
     private var paneTopBorder: some View {
