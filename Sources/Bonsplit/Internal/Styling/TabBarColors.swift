@@ -230,8 +230,10 @@ enum TabBarColors {
         return activeText(for: appearance).opacity(0.72)
     }
 
+    /// The unread dot: c12's accent (Solarized blue), matching the panel's
+    /// unread border.
     static var notificationBadge: Color {
-        Color(nsColor: .systemBlue)
+        Color(nsColor: NSColor(bonsplitHex: "#268BD2") ?? .systemBlue)
     }
 
     static func notificationBadge(for appearance: BonsplitConfiguration.Appearance) -> Color {

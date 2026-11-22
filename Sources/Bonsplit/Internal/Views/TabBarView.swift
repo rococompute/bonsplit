@@ -2144,7 +2144,7 @@ public struct SplitToolbarButton: View {
                         .fixedSize()
                         .foregroundStyle(Color.black.opacity(0.85))
                         .padding(.horizontal, 2.5)
-                        .background(Capsule().fill(tint ?? Color(nsColor: .systemOrange)))
+                        .background(Capsule().fill(tint ?? TabBarColors.notificationBadge))
                         .offset(x: 3, y: -1)
                         .allowsHitTesting(false)
                 }
