@@ -345,6 +345,7 @@ struct TabBarView<TrailingAccessory: View>: View {
     @Environment(BonsplitController.self) private var controller
     @Environment(SplitViewController.self) private var splitViewController
     @Environment(\.bonsplitTabBarLayoutMetricsHandler) private var layoutMetricsHandler
+    @Environment(\.bonsplitPaneControlsAccessory) private var paneControlsAccessory
     @Environment(\.bonsplitActivityAnimationEnabled) private var activityAnimationEnabled
     @Environment(\.bonsplitExplicitActivityAnimationEnabled) private var explicitActivityAnimationEnabled
     
@@ -1476,6 +1477,8 @@ struct TabBarView<TrailingAccessory: View>: View {
                 dismiss: { isDropdownOpen = false },
                 onReordered: { [weak sheetPresenter] in sheetPresenter?.dropAppliedInSheet() }
             )
+            // The sheet has its own hosting view: hand it the host's control.
+            .environment(\.bonsplitPaneControlsAccessory, paneControlsAccessory)
         ))
     }
 
@@ -1804,22 +1807,10 @@ struct TabBarView<TrailingAccessory: View>: View {
 
             splitButtonsGroupSeparator
 
-            SplitToolbarButton(
-                systemImage: "square.split.2x1",
-                tooltip: tooltips.splitRight,
-                appearance: appearance
-            ) {
-                // 120fps animation handled by SplitAnimator
-                controller.splitPane(pane.id, orientation: .horizontal)
-            }
-
-            SplitToolbarButton(
-                systemImage: "square.split.1x2",
-                tooltip: tooltips.splitDown,
-                appearance: appearance
-            ) {
-                // 120fps animation handled by SplitAnimator
-                controller.splitPane(pane.id, orientation: .vertical)
+            // The host's control (c12: the mailbox envelope) sits beside
+            // close-pane. Splitting lives in the menus and shortcuts.
+            if let paneControlsAccessory {
+                paneControlsAccessory(pane.id)
             }
 
             SplitToolbarButton(
@@ -2063,22 +2054,33 @@ private struct SplitActionButtonStyle: ButtonStyle {
 /// each button owns its own @State for hover tracking without leaking it into
 /// TabBarView's body (where it would cause spurious invalidations during
 /// typing).
-struct SplitToolbarButton: View {
+///
+/// Public so a host's pane control (`paneControlsAccessory`) draws exactly
+/// like the buttons beside it; `tint` recolours the glyph, `badge` puts a
+/// small count over its top-trailing corner, and `isActive` holds the hover
+/// highlight while what the button opened is showing.
+public struct SplitToolbarButton: View {
     let systemImage: String
     let labelText: String?
     let tooltip: String
     let appearance: BonsplitConfiguration.Appearance
     let isEnabled: Bool
+    let tint: Color?
+    let badge: String?
+    let isActive: Bool
     let action: () -> Void
 
     @State private var isHovered = false
 
-    init(
+    public init(
         systemImage: String,
         labelText: String? = nil,
         tooltip: String,
         appearance: BonsplitConfiguration.Appearance,
         isEnabled: Bool = true,
+        tint: Color? = nil,
+        badge: String? = nil,
+        isActive: Bool = false,
         action: @escaping () -> Void
     ) {
         self.systemImage = systemImage
@@ -2086,10 +2088,13 @@ struct SplitToolbarButton: View {
         self.tooltip = tooltip
         self.appearance = appearance
         self.isEnabled = isEnabled
+        self.tint = tint
+        self.badge = badge
+        self.isActive = isActive
         self.action = action
     }
 
-    var body: some View {
+    public var body: some View {
         // Dimming of the disabled state happens via the ButtonStyle's
         // foreground color. No view-level `.opacity()` / `.disabled()` /
         // `_ConditionalContent` in this body — any of those keep a SwiftUI
@@ -2104,6 +2109,10 @@ struct SplitToolbarButton: View {
                 if let labelText {
                     Text(labelText)
                         .font(.system(size: appearance.splitToolbarButtonIconSize, weight: .semibold))
+                } else if let tint {
+                    Image(systemName: systemImage)
+                        .font(.system(size: appearance.splitToolbarButtonIconSize))
+                        .foregroundStyle(tint)
                 } else {
                     Image(systemName: systemImage)
                         .font(.system(size: appearance.splitToolbarButtonIconSize))
@@ -2113,8 +2122,21 @@ struct SplitToolbarButton: View {
                    height: appearance.splitToolbarButtonFrameSize)
             .background(
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.primary.opacity(isHovered && isEnabled ? 0.09 : 0))
+                    .fill(Color.primary.opacity(isEnabled ? (isActive ? 0.14 : (isHovered ? 0.09 : 0)) : 0))
             )
+            .overlay(alignment: .topTrailing) {
+                if let badge {
+                    Text(badge)
+                        .font(.system(size: max(7, appearance.splitToolbarButtonIconSize - 4), weight: .semibold).monospacedDigit())
+                        .lineLimit(1)
+                        .fixedSize()
+                        .foregroundStyle(Color.black.opacity(0.85))
+                        .padding(.horizontal, 2.5)
+                        .background(Capsule().fill(tint ?? Color(nsColor: .systemOrange)))
+                        .offset(x: 3, y: -1)
+                        .allowsHitTesting(false)
+                }
+            }
         }
         .buttonStyle(SplitActionButtonStyle(appearance: appearance))
         // Native `.help` attaches the tooltip to the button itself so macOS

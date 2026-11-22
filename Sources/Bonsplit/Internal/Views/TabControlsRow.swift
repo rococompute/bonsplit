@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The tab bar's trailing controls (agent spawn, new terminal/browser/markdown,
-/// split right/down, new tab, close pane) laid out as a row, for surfaces that
+/// new tab, the host's control, close pane) laid out as a row, for surfaces that
 /// fold them away from the bar: the narrow-tier sheet and the rail.
 struct TabControlsRow: View {
     let pane: PaneState
@@ -14,6 +14,7 @@ struct TabControlsRow: View {
     /// a menu holding the rest (the narrowest rail).
     enum Style { case oneLine, twoLines, menu }
     var style: Style = .oneLine
+    @Environment(\.bonsplitPaneControlsAccessory) private var paneControlsAccessory
 
     var body: some View {
         if style == .menu {
@@ -25,6 +26,7 @@ struct TabControlsRow: View {
                     afterAction: afterAction
                 )
                 overflowMenu
+                hostAccessory
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10)
@@ -60,9 +62,6 @@ struct TabControlsRow: View {
             Button(tooltips.newTerminal) { controller.requestNewTab(kind: "terminal", inPane: pane.id); afterAction() }
             Button(tooltips.newBrowser) { controller.requestNewTab(kind: "browser", inPane: pane.id); afterAction() }
             Button(tooltips.newMarkdown) { controller.requestNewTab(kind: "markdown", inPane: pane.id); afterAction() }
-            Divider()
-            Button(tooltips.splitRight) { controller.splitPane(pane.id, orientation: .horizontal); afterAction() }
-            Button(tooltips.splitDown) { controller.splitPane(pane.id, orientation: .vertical); afterAction() }
             Button(tooltips.newTab) { controller.requestNewTab(kind: "newTab", inPane: pane.id); afterAction() }
             Divider()
             Button(tooltips.closePane) { controller.requestClosePane(pane.id); afterAction() }
@@ -105,21 +104,24 @@ struct TabControlsRow: View {
         let tooltips = appearance.splitButtonTooltips
         let canClosePane = controller.allPaneIds.count > 1
             || controller.configuration.allowCloseLastPane
-        SplitToolbarButton(systemImage: "square.split.2x1", tooltip: tooltips.splitRight, appearance: appearance) {
-            controller.splitPane(pane.id, orientation: .horizontal)
-            afterAction()
-        }
-        SplitToolbarButton(systemImage: "square.split.1x2", tooltip: tooltips.splitDown, appearance: appearance) {
-            controller.splitPane(pane.id, orientation: .vertical)
-            afterAction()
-        }
         SplitToolbarButton(systemImage: "plus", tooltip: tooltips.newTab, appearance: appearance) {
             controller.requestNewTab(kind: "newTab", inPane: pane.id)
             afterAction()
         }
+        hostAccessory
         SplitToolbarButton(systemImage: "xmark", tooltip: tooltips.closePane, appearance: appearance, isEnabled: canClosePane) {
             controller.requestClosePane(pane.id)
             afterAction()
+        }
+    }
+
+    /// The host's control (c12: the mailbox envelope). Using it also runs
+    /// `afterAction`, so the sheet makes way for whatever it opens.
+    @ViewBuilder
+    private var hostAccessory: some View {
+        if let paneControlsAccessory {
+            paneControlsAccessory(pane.id)
+                .simultaneousGesture(TapGesture().onEnded { afterAction() })
         }
     }
 }
