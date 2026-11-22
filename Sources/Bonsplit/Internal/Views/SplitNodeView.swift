@@ -110,7 +110,11 @@ struct SinglePaneWrapper<Content: View, EmptyContent: View, TrailingAccessory: V
             showSplitButtons: showSplitButtons,
             contentViewLifecycle: contentViewLifecycle
         )
-        let hostingController = NonDraggableHostingController(rootView: paneView)
+        // Each native host starts a new safe-area boundary. Fill the pane rather
+        // than reserving the window's title-bar inset again above its tabs.
+        let hostingController = NonDraggableHostingController(
+            rootView: AnyView(paneView.ignoresSafeArea(.container, edges: .top))
+        )
         hostingController.view.translatesAutoresizingMaskIntoConstraints = false
 
         let containerView = PaneDragContainerView()
@@ -151,7 +155,9 @@ struct SinglePaneWrapper<Content: View, EmptyContent: View, TrailingAccessory: V
             showSplitButtons: showSplitButtons,
             contentViewLifecycle: contentViewLifecycle
         )
-        context.coordinator.hostingController?.rootView = paneView
+        context.coordinator.hostingController?.rootView = AnyView(
+            paneView.ignoresSafeArea(.container, edges: .top)
+        )
     }
 
     func makeCoordinator() -> Coordinator {
@@ -159,6 +165,6 @@ struct SinglePaneWrapper<Content: View, EmptyContent: View, TrailingAccessory: V
     }
 
     class Coordinator {
-        var hostingController: NonDraggableHostingController<PaneContainerView<Content, EmptyContent, TrailingAccessory>>?
+        var hostingController: NonDraggableHostingController<AnyView>?
     }
 }

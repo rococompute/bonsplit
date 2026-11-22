@@ -360,7 +360,11 @@ struct SplitContainerView<Content: View, EmptyContent: View, TrailingAccessory: 
     // MARK: - Helpers
 
     private func makeHostingController(for node: SplitNode) -> NonDraggableHostingController<AnyView> {
-        let hostingController = NonDraggableHostingController(rootView: AnyView(makeView(for: node)))
+        // Nested native hosts must also fill the title-bar region; ignoring the
+        // safe area on the outer SwiftUI view does not cross this boundary.
+        let hostingController = NonDraggableHostingController(
+            rootView: AnyView(makeView(for: node).ignoresSafeArea(.container, edges: .top))
+        )
         if #available(macOS 13.0, *) {
             // NSSplitView owns pane geometry. Keep NSHostingController from publishing
             // intrinsic-size constraints that force a minimum pane width.
@@ -409,7 +413,7 @@ struct SplitContainerView<Content: View, EmptyContent: View, TrailingAccessory: 
         _ = nodeTypeChanged // keep signature; behavior is intentionally identical either way.
 
         if let current = controller {
-            current.rootView = AnyView(makeView(for: node))
+            current.rootView = AnyView(makeView(for: node).ignoresSafeArea(.container, edges: .top))
             // Ensure fill if container bounds changed without a layout pass yet.
             current.view.frame = container.bounds
             return
