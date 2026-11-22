@@ -500,11 +500,7 @@ struct TabBarView<TrailingAccessory: View>: View {
     }
 
     private var countCellWidth: CGFloat {
-        TabCountCellMetrics.width(
-            for: pane.tabs.count,
-            fontSize: appearance.splitToolbarButtonIconSize,
-            fontName: appearance.tabCountFontName
-        )
+        TabCountCellMetrics.width(for: pane.tabs.count, appearance: appearance)
     }
 
     private func resolvedEffectiveChromeWidth(
@@ -1364,7 +1360,9 @@ struct TabBarView<TrailingAccessory: View>: View {
                 isOpen: isCountOpen,
                 isHovered: isHoveringTabBar,
                 appearance: appearance,
-                height: blockHeight
+                height: blockHeight,
+                // The block's trailing divider follows, not a toolbar button.
+                trailingGap: TabCountCellMetrics.dividerGap
             )
             // hitTest returns nil, so this does not swallow the header's tap.
             .background(CollapsedSheetTrailingAnchorReader { view in

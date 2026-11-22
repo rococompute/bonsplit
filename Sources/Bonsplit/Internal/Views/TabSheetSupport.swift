@@ -256,18 +256,51 @@ struct TabSheetAgeText: View {
 // MARK: - Count cell
 
 enum TabCountCellMetrics {
-    static let width: CGFloat = 28
+    /// The count cell lays its chevron and number out like the toolbar buttons
+    /// beside it, so every glyph in the trailing chrome sits the same distance
+    /// from its neighbours: the gap after the leading divider matches a
+    /// toolbar group separator's (its padding plus the row's spacing), the
+    /// chevron gets a button-sized slot, the number gets the empty space a
+    /// glyph has inside a button on each side, and the row's spacing separates
+    /// the slots and the button that follows.
+    static let dividerGap: CGFloat = 8 + spacing
     static let spacing: CGFloat = 2
+
+    /// The width at the default toolbar sizes, before the number.
+    static let width: CGFloat = width(numberWidth: 0, buttonFrame: 22, iconSize: 12)
 
     static func font(size: CGFloat, name: String?) -> NSFont {
         if let name, let font = NSFont(name: name, size: size) { return font }
         return NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
     }
 
-    static func width(for count: Int, fontSize: CGFloat, fontName: String? = nil) -> CGFloat {
+    /// The empty space beside a glyph inside a toolbar button.
+    static func glyphInset(buttonFrame: CGFloat, iconSize: CGFloat) -> CGFloat {
+        max(0, (buttonFrame - iconSize) / 2)
+    }
+
+    static func numberWidth(for count: Int, fontSize: CGFloat, fontName: String?) -> CGFloat {
         let font = font(size: fontSize, name: fontName)
-        let numberWidth = ceil((String(count) as NSString).size(withAttributes: [.font: font]).width)
-        return max(width, 12 + spacing + numberWidth)
+        return ceil((String(count) as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    static func width(numberWidth: CGFloat, buttonFrame: CGFloat, iconSize: CGFloat, trailingGap: CGFloat = spacing) -> CGFloat {
+        dividerGap + buttonFrame + spacing
+            + numberWidth + 2 * glyphInset(buttonFrame: buttonFrame, iconSize: iconSize)
+            + trailingGap
+    }
+
+    static func width(for count: Int, appearance: BonsplitConfiguration.Appearance, trailingGap: CGFloat = spacing) -> CGFloat {
+        width(
+            numberWidth: numberWidth(
+                for: count,
+                fontSize: appearance.splitToolbarButtonIconSize,
+                fontName: appearance.tabCountFontName
+            ),
+            buttonFrame: appearance.splitToolbarButtonFrameSize,
+            iconSize: appearance.splitToolbarButtonIconSize,
+            trailingGap: trailingGap
+        )
     }
 }
 
@@ -284,11 +317,18 @@ struct TabCountCell: View {
     let appearance: BonsplitConfiguration.Appearance
     let height: CGFloat
 
+    /// The space after the number: the row's spacing when a toolbar button
+    /// follows; a divider's gap when the cell ends a block.
+    var trailingGap: CGFloat = TabCountCellMetrics.spacing
+
     var body: some View {
         let openInk = Color(white: 0.1)
+        let iconSize = appearance.splitToolbarButtonIconSize
+        let buttonFrame = appearance.splitToolbarButtonFrameSize
+        let glyphInset = TabCountCellMetrics.glyphInset(buttonFrame: buttonFrame, iconSize: iconSize)
         HStack(spacing: TabCountCellMetrics.spacing) {
             Image(systemName: "chevron.down")
-                .frame(width: 12)
+                .frame(width: buttonFrame)
                 .overlay(alignment: .top) {
                     Circle()
                         .fill(isOpen
@@ -303,22 +343,18 @@ struct TabCountCell: View {
                 }
             Text("\(count)")
                 .font(Font(TabCountCellMetrics.font(
-                    size: appearance.splitToolbarButtonIconSize,
+                    size: iconSize,
                     name: appearance.tabCountFontName
                 )))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(minWidth: 14, alignment: .leading)
+                .fixedSize()
+                .padding(.horizontal, glyphInset)
         }
-        .font(.system(size: appearance.splitToolbarButtonIconSize))
+        .padding(.leading, TabCountCellMetrics.dividerGap)
+        .font(.system(size: iconSize))
         .foregroundStyle(isOpen ? openInk : TabBarColors.splitActionIcon(for: appearance, isPressed: false))
-        // The following toolbar separator supplies the trailing spacing.
         .frame(
-            width: TabCountCellMetrics.width(
-                for: count,
-                fontSize: appearance.splitToolbarButtonIconSize,
-                fontName: appearance.tabCountFontName
-            ),
+            width: TabCountCellMetrics.width(for: count, appearance: appearance, trailingGap: trailingGap),
             height: height,
             alignment: .leading
         )

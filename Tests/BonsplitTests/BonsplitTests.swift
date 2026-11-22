@@ -1281,7 +1281,10 @@ final class BonsplitTests: XCTestCase {
         // until the new-terminal button answers.
         var foundTerminalButton = false
         // Start after the count cell: a click on it opens the sheet.
-        var dx: CGFloat = TabCountCellMetrics.width + 4
+        var dx: CGFloat = TabCountCellMetrics.width(
+            for: controller.allTabIds.count,
+            appearance: controller.configuration.appearance
+        ) + 4
         while dx < metrics.effectiveChromeWidth, !foundTerminalButton {
             newTabSpy.requestedKind = nil
             let point = tabBarView.convert(
@@ -1437,7 +1440,8 @@ final class BonsplitTests: XCTestCase {
             return
         }
         // The host accessory (100pt) plus the count cell that now leads the chrome (round three).
-        XCTAssertEqual(inset, 100 + TabCountCellMetrics.width, accuracy: 2)
+        let countCell = TabCountCellMetrics.width(for: controller.allTabIds.count, appearance: appearance)
+        XCTAssertEqual(inset, 100 + countCell, accuracy: 2)
     }
 
     func testIconSaturationKeepsRasterFaviconInColorWhenInactive() {
