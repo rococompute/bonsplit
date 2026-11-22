@@ -348,7 +348,7 @@ struct TabBarView<TrailingAccessory: View>: View {
     @Environment(\.bonsplitPaneControlsAccessory) private var paneControlsAccessory
     @Environment(\.bonsplitActivityAnimationEnabled) private var activityAnimationEnabled
     @Environment(\.bonsplitExplicitActivityAnimationEnabled) private var explicitActivityAnimationEnabled
-    
+
     @Bindable var pane: PaneState
     let isFocused: Bool
     var showSplitButtons: Bool = true
@@ -582,6 +582,10 @@ struct TabBarView<TrailingAccessory: View>: View {
 
     var body: some View {
         sizedBar
+            .coordinateSpace(name: "tabBar")
+            .onPreferenceChange(SelectedTabFramePreferenceKey.self) { frame in
+                selectedTabFrameInBar = frame
+            }
             .modifier(TabBarAutomationRequests(
                 controller: controller,
                 paneId: pane.id,
@@ -707,43 +711,55 @@ struct TabBarView<TrailingAccessory: View>: View {
         let ink = fill.map(TabItemStyling.ink(on:))
         let blockFill = fill.map { Color(nsColor: $0) } ?? palette.block
         return HStack(spacing: 0) {
-            HStack(spacing: 8) {
-                if let tab, let state = tab.activityState {
-                    collapsedActivityMark(for: tab, state: state)
-                } else if let tab, let glyph = tab.kindGlyph {
-                    collapsedKindGlyph(glyph)
+            HStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    if let tab, let state = tab.activityState {
+                        collapsedActivityMark(for: tab, state: state)
+                    } else if let tab, let glyph = tab.kindGlyph {
+                        collapsedKindGlyph(glyph)
+                    }
+                    Text(title)
+                        .font(.system(size: appearance.tabTitleFontSize, weight: .semibold))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .foregroundStyle(ink ?? palette.text)
+                    Spacer(minLength: 0)
                 }
-                Text(title)
-                    .font(.system(size: appearance.tabTitleFontSize, weight: .semibold))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .foregroundStyle(ink ?? palette.text)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: blockHeight)
-            .background(blockFill)
-            .saturation(fill == nil ? tabBarSaturation : 1)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: blockHeight)
+                .background(blockFill)
+                .saturation(fill == nil ? tabBarSaturation : 1)
 
-            // The visible tab's close, at every width (as on the folded block),
-            // in a fixed slot so the title never shifts.
-            Group {
-                if let tab, !tab.isPinned {
-                    CollapsedTabCloseButton(
-                        tab: tab,
-                        pane: pane,
-                        controller: controller,
-                        appearance: appearance,
-                        hitSize: CGSize(width: Self.railBarCloseWidth, height: blockHeight),
-                        ink: ink
-                    )
-                } else {
-                    Color.clear
+                // The visible tab's close, at every width (as on the folded block),
+                // in a fixed slot so the title never shifts.
+                Group {
+                    if let tab, !tab.isPinned {
+                        CollapsedTabCloseButton(
+                            tab: tab,
+                            pane: pane,
+                            controller: controller,
+                            appearance: appearance,
+                            hitSize: CGSize(width: Self.railBarCloseWidth, height: blockHeight),
+                            ink: ink
+                        )
+                    } else {
+                        Color.clear
+                    }
                 }
+                .frame(width: Self.railBarCloseWidth, height: blockHeight)
+                .background(blockFill)
             }
-            .frame(width: Self.railBarCloseWidth, height: blockHeight)
-            .background(blockFill)
+            .overlay(alignment: .top) {
+                SelectedTabOutline(appearance: appearance, isFocused: isFocused)
+                    .frame(height: appearance.tabBarHeight)
+            }
+            .background(GeometryReader { geometry in
+                Color.clear.preference(
+                    key: SelectedTabFramePreferenceKey.self,
+                    value: geometry.frame(in: .named("tabBar"))
+                )
+            })
 
             TabCountCell(
                 count: pane.tabs.count,
@@ -999,7 +1015,6 @@ struct TabBarView<TrailingAccessory: View>: View {
             }
         }
         .frame(height: appearance.tabBarHeight)
-        .coordinateSpace(name: "tabBar")
         .modifier(TabStripScrollPositionModifier(bridge: scrollViewBridge))
         .modifier(TabStripTargetObserver(
             controller: controller,
@@ -1042,9 +1057,6 @@ struct TabBarView<TrailingAccessory: View>: View {
             // The wheel remap only exists while a full-tier strip is on screen.
             scrollViewBridge.isInteractiveProvider = { [weak splitViewController] in splitViewController?.isInteractive ?? false }
             scrollViewBridge.setWheelRoutingEnabled(true)
-        }
-        .onPreferenceChange(SelectedTabFramePreferenceKey.self) { frame in
-            selectedTabFrameInBar = frame
         }
         .onPreferenceChange(TrailingAccessoryWidthKey.self) { width in
             let normalizedWidth = max(0, width)
@@ -1377,21 +1389,11 @@ struct TabBarView<TrailingAccessory: View>: View {
         }
         .frame(height: blockHeight)
         .background(isHoveringTabBar || isBlockLinked ? palette.blockHover : palette.block)
-        .overlay(alignment: .bottom) {
-            // Linked hover: hovering the active tab's sheet row lights the block.
-            if isBlockLinked {
-                Rectangle()
-                    .fill(TabBarColors.activeText(for: appearance))
-                    .frame(height: 2)
-            }
-        }
-        .overlay(alignment: .trailing) {
-            Rectangle()
-                .fill(TabBarColors.separator(for: appearance))
-                .frame(width: 1)
-        }
         .frame(height: appearance.tabBarHeight, alignment: .top)
         .saturation(fill == nil ? tabBarSaturation : 1)
+        .overlay {
+            SelectedTabOutline(appearance: appearance, isFocused: isFocused)
+        }
         .overlay(alignment: .top) {
             // Drop target: a tab dragged over the block lands at the end. Drawn
             // after the desaturation so it stays gold on an unfocused pane.
@@ -1406,7 +1408,9 @@ struct TabBarView<TrailingAccessory: View>: View {
         }
         .background(
             GeometryReader { proxy in
-                Color.clear.preference(key: CollapsedBlockWidthKey.self, value: proxy.size.width)
+                Color.clear
+                    .preference(key: CollapsedBlockWidthKey.self, value: proxy.size.width)
+                    .preference(key: SelectedTabFramePreferenceKey.self, value: proxy.frame(in: .named("tabBar")))
             }
         )
         .onPreferenceChange(CollapsedBlockWidthKey.self) { collapsedBlockWidth = $0 }
@@ -1425,9 +1429,8 @@ struct TabBarView<TrailingAccessory: View>: View {
         ))
     }
 
-    /// Background for the collapsed bar: bar fill plus a continuous full-width
-    /// bottom accent line (gold when focused, separator otherwise). Drawn behind
-    /// the content so it never covers it or intercepts the tap.
+    /// The pane's top border continues around the selected label, leaving its
+    /// bottom open to the content. Compact and rail headers use the same rule.
     @ViewBuilder
     private var collapsedBarBackground: some View {
         let base = isFocused
@@ -1436,11 +1439,7 @@ struct TabBarView<TrailingAccessory: View>: View {
         Rectangle()
             .fill(base)
             .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(isFocused
-                        ? TabBarColors.activeIndicator(for: appearance)
-                        : TabBarColors.separator(for: appearance))
-                    .frame(height: isFocused ? appearance.tabActiveIndicatorHeight : 1)
+                paneTopBorder
             }
     }
 
@@ -1520,6 +1519,7 @@ struct TabBarView<TrailingAccessory: View>: View {
             showsZoomIndicator: showsZoomIndicator,
             appearance: appearance,
             saturation: tabBarSaturation,
+            isFocusedPane: isFocused,
             controlShortcutDigit: tabControlShortcutDigit(for: index, tabCount: pane.tabs.count),
             showsControlShortcutHint: showsControlShortcutHints,
             shortcutModifierSymbol: controlKeyMonitor.shortcutModifierSymbol,
@@ -1950,29 +1950,36 @@ struct TabBarView<TrailingAccessory: View>: View {
         Rectangle()
             .fill(barFill)
             .overlay(alignment: .bottom) {
-                GeometryReader { geometry in
-                    let separator = TabBarColors.separator(for: appearance)
-                    let gapRange: ClosedRange<CGFloat>? = selectedTabFrameInBar.map { frame in
-                        frame.minX...frame.maxX
-                    }
-                    let segments = TabBarStyling.separatorSegments(
-                        totalWidth: geometry.size.width,
-                        gap: gapRange
-                    )
-
-                    HStack(spacing: 0) {
-                        Rectangle()
-                            .fill(separator)
-                            .frame(width: segments.left, height: 1)
-                        Spacer(minLength: 0)
-                        Rectangle()
-                            .fill(separator)
-                            .frame(width: segments.right, height: 1)
-                    }
-                }
-                .frame(height: 1)
+                paneTopBorder
             }
     }
+
+    private var paneTopBorder: some View {
+        let thickness = SelectedTabOutline.thickness(focused: isFocused)
+        return GeometryReader { geometry in
+            let separator = TabBarColors.paneBorder(for: appearance, focused: isFocused)
+            let gapRange: ClosedRange<CGFloat>? = selectedTabFrameInBar.map { frame in
+                (frame.minX + thickness)...max(frame.minX + thickness, frame.maxX - thickness)
+            }
+            let segments = TabBarStyling.separatorSegments(
+                totalWidth: geometry.size.width,
+                gap: gapRange
+            )
+
+            HStack(spacing: 0) {
+                Rectangle()
+                    .fill(separator)
+                    .frame(width: segments.left, height: thickness)
+                Spacer(minLength: 0)
+                Rectangle()
+                    .fill(separator)
+                    .frame(width: segments.right, height: thickness)
+            }
+        }
+        .frame(height: thickness)
+        .allowsHitTesting(false)
+    }
+
 }
 
 extension TabBarView where TrailingAccessory == EmptyView {

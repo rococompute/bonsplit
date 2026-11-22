@@ -275,6 +275,29 @@ enum SimplifiedTabGeometry {
     static let closeTrailingInset: CGFloat = 3
 }
 
+/// The selected label joins its panel below: top and sides, with no bottom rule.
+struct SelectedTabOutline: View {
+    let appearance: BonsplitConfiguration.Appearance
+    let isFocused: Bool
+
+    static func thickness(focused: Bool) -> CGFloat { focused ? 2 : 1 }
+
+    var body: some View {
+        let color = TabBarColors.paneBorder(for: appearance, focused: isFocused)
+        let thickness = Self.thickness(focused: isFocused)
+        ZStack(alignment: .top) {
+            HStack(spacing: 0) {
+                color.frame(width: thickness)
+                Spacer(minLength: 0)
+                color.frame(width: thickness)
+            }
+            color.frame(height: appearance.tabActiveIndicatorHeight)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 extension TabItem {
     /// Browser and markdown surfaces never carry an agent lifecycle, so a
     /// state-less one shows a fixed kind glyph in the lifecycle mark's slot instead.
@@ -717,6 +740,7 @@ struct TabItemView: View {
     let showsZoomIndicator: Bool
     let appearance: BonsplitConfiguration.Appearance
     let saturation: Double
+    var isFocusedPane: Bool = true
     let controlShortcutDigit: Int?
     let showsControlShortcutHint: Bool
     let shortcutModifierSymbol: String
@@ -1573,27 +1597,23 @@ struct TabItemView: View {
                 Color.clear
             }
 
-            // Top accent indicator marks the selected tab, colored or not.
-            if isSelected {
-                Rectangle()
-                    .fill(TabBarColors.activeIndicator(for: appearance))
-                    .frame(height: appearance.tabActiveIndicatorHeight)
-            }
-
-            // Linked hover: a 2pt underline ties the tab to its sheet row.
-            if isLinkedHover {
+            // The selected label stays open to its content, even during linked hover.
+            if isLinkedHover && !isSelected {
                 Rectangle()
                     .fill(activeInk)
                     .frame(height: 2)
                     .frame(maxHeight: .infinity, alignment: .bottom)
             }
 
-            // Right border separator
-            HStack {
-                Spacer()
-                Rectangle()
-                    .fill(TabBarColors.separator(for: appearance))
-                    .frame(width: 1)
+            if isSelected {
+                SelectedTabOutline(appearance: appearance, isFocused: isFocusedPane)
+            } else {
+                HStack {
+                    Spacer()
+                    Rectangle()
+                        .fill(TabBarColors.separator(for: appearance))
+                        .frame(width: 1)
+                }
             }
         }
     }

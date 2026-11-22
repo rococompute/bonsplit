@@ -197,6 +197,17 @@ enum TabBarColors {
         chromeActiveIndicatorColor(for: appearance) ?? .controlAccentColor
     }
 
+    /// Match c12's PanelFocusBorder, including its sRGB luminance when unfocused.
+    static func paneBorder(for appearance: BonsplitConfiguration.Appearance, focused: Bool) -> Color {
+        let indicator = nsColorActiveIndicator(for: appearance)
+        guard !focused else { return Color(nsColor: indicator) }
+        let rgb = indicator.usingColorSpace(.sRGB) ?? indicator
+        let luminance = 0.2126 * rgb.redComponent + 0.7152 * rgb.greenComponent + 0.0722 * rgb.blueComponent
+        return Color(nsColor: NSColor(
+            srgbRed: luminance, green: luminance, blue: luminance, alpha: rgb.alphaComponent
+        ))
+    }
+
     static var dropIndicator: Color {
         Color.accentColor
     }
