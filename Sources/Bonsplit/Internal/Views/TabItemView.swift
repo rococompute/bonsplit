@@ -521,13 +521,20 @@ private struct TabActivityMarkLeaf: View {
             }
 
         case .idle:
-            Rectangle()
-                .strokeBorder(color, lineWidth: 1)
+            // c12: idle holds a still core (waiting's core pulses) in a thin frame.
+            let coreHeight = BonsplitActivityMarkLineage.waitingCoreHeight(depth: lineageDepth)
+            ZStack {
+                Rectangle()
+                    .strokeBorder(color, lineWidth: 1)
+                Rectangle()
+                    .fill(color)
+                    .frame(width: TabActivityMarkMetrics.waitingCoreSide, height: coreHeight)
+            }
 
         case .cold:
+            // c12: cold is the empty thin frame (it was a flat line).
             Rectangle()
-                .fill(color)
-                .frame(width: side, height: TabActivityMarkMetrics.coldLineThickness)
+                .strokeBorder(color, lineWidth: 1)
                 .frame(width: side, height: height)
         }
     }
@@ -595,19 +602,30 @@ private struct TabActivityMarkLeaf: View {
             )
 
         case .idle:
+            // c12: idle holds a still core (waiting's core pulses) in a thin
+            // frame, so the two still differ in shape by frame weight.
+            ZStack {
+                Rectangle()
+                    .strokeBorder(color, lineWidth: 1)
+                Rectangle()
+                    .fill(color)
+                    .frame(
+                        width: TabActivityMarkMetrics.waitingCoreSide,
+                        height: TabActivityMarkMetrics.waitingCoreSide
+                    )
+            }
+            .frame(
+                width: TabActivityMarkMetrics.cellSide,
+                height: TabActivityMarkMetrics.cellSide
+            )
+
+        case .cold:
+            // c12: cold is the empty thin frame (it was a flat line).
             Rectangle()
                 .strokeBorder(color, lineWidth: 1)
                 .frame(
                     width: TabActivityMarkMetrics.cellSide,
                     height: TabActivityMarkMetrics.cellSide
-                )
-
-        case .cold:
-            Rectangle()
-                .fill(color)
-                .frame(
-                    width: TabActivityMarkMetrics.cellSide,
-                    height: TabActivityMarkMetrics.coldLineThickness
                 )
         }
     }
