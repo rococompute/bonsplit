@@ -93,6 +93,7 @@ struct TabControlsRow: View {
             controller.requestNewTab(kind: "browser", inPane: pane.id)
             afterAction()
         }
+        hostAccessory
         SplitToolbarButton(systemImage: "doc.text", tooltip: tooltips.newMarkdown, appearance: appearance) {
             controller.requestNewTab(kind: "markdown", inPane: pane.id)
             afterAction()
@@ -108,7 +109,6 @@ struct TabControlsRow: View {
             controller.requestNewTab(kind: "newTab", inPane: pane.id)
             afterAction()
         }
-        hostAccessory
         SplitToolbarButton(systemImage: "xmark", tooltip: tooltips.closePane, appearance: appearance, isEnabled: canClosePane) {
             controller.requestClosePane(pane.id)
             afterAction()

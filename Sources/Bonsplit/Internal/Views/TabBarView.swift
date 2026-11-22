@@ -1811,13 +1811,14 @@ struct TabBarView<TrailingAccessory: View>: View {
                 }
             }
 
-            splitButtonsGroupSeparator
-
-            // The host's control (c12: the mailbox envelope) sits beside
-            // close-pane. Splitting lives in the menus and shortcuts.
+            // The host's control (c12: the mailbox envelope) sits right of
+            // the globe, in the creation group. Splitting lives in the menus
+            // and shortcuts.
             if let paneControlsAccessory {
                 paneControlsAccessory(pane.id)
             }
+
+            splitButtonsGroupSeparator
 
             SplitToolbarButton(
                 systemImage: "xmark",
