@@ -1814,7 +1814,7 @@ struct TabBarView<TrailingAccessory: View>: View {
             || controller.configuration.allowCloseLastPane
         HStack(spacing: 2) {
             // c12: no new-tab plus; the tab count cell (just left of this row)
-            // sits in the creation group with terminal and globe.
+            // leads the group.
             SplitToolbarButton(
                 systemImage: "terminal",
                 tooltip: tooltips.newTerminal,
@@ -1840,8 +1840,8 @@ struct TabBarView<TrailingAccessory: View>: View {
                 paneControlsAccessory(pane.id)
             }
 
-            splitButtonsGroupSeparator
-
+            // c12: no divider before close; count, terminal, globe and close
+            // are one group.
             SplitToolbarButton(
                 systemImage: "xmark",
                 tooltip: tooltips.closePane,
@@ -1852,14 +1852,6 @@ struct TabBarView<TrailingAccessory: View>: View {
             }
         }
         .padding(.trailing, 8)
-    }
-
-    @ViewBuilder
-    private var splitButtonsGroupSeparator: some View {
-        Rectangle()
-            .fill(TabBarColors.separator(for: appearance))
-            .frame(width: 1, height: appearance.splitToolbarSeparatorHeight)
-            .padding(.horizontal, 8)
     }
 
     private static func buttonBackdropColor(
