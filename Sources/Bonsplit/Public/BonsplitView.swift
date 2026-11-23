@@ -113,11 +113,11 @@ public struct DefaultEmptyPaneView: View {
     public var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "doc.text")
-                .font(.system(size: 48))
+                .font(.c12(size: 48))
                 .foregroundStyle(.tertiary)
 
             Text("No Open Tabs")
-                .font(.headline)
+                .font(.c12(.headline))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

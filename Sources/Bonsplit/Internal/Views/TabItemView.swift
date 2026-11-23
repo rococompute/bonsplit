@@ -388,7 +388,7 @@ struct TabKindGlyph: View {
     var body: some View {
         let size = TabActivityMarkMetrics.visibleSize(for: .idle)
         Image(systemName: kind.symbolName)
-            .font(.system(size: size, weight: .regular))
+            .font(.c12(size: size, weight: .regular))
             .foregroundStyle((ink ?? TabBarColors.inactiveText(for: appearance)).opacity(0.8))
             .frame(width: size, height: size)
             .help(kind.help)
@@ -957,7 +957,7 @@ struct TabItemView: View {
                                     .stroke(iconTint.opacity(0.25), lineWidth: 1)
                             } else {
                                 Image(systemName: iconName)
-                                    .font(.system(size: glyphSize(for: iconName)))
+                                    .font(.c12(size: glyphSize(for: iconName)))
                                     .foregroundStyle(iconTint)
                             }
                         }
@@ -986,7 +986,7 @@ struct TabItemView: View {
                 }
 
                 Text(tab.title)
-                    .font(.system(size: appearance.tabTitleFontSize, weight: isSelected ? .semibold : .regular))
+                    .font(.c12(size: appearance.tabTitleFontSize, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .foregroundStyle(
@@ -1001,7 +1001,7 @@ struct TabItemView: View {
                         onZoomToggle()
                     } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.system(size: accessoryFontSize, weight: .semibold))
+                            .font(.c12(size: accessoryFontSize, weight: .semibold))
                             .foregroundStyle(
                                 isZoomHovered
                                     ? activeInk
@@ -1109,7 +1109,7 @@ struct TabItemView: View {
     }
 
     private func shortcutHintWidth(for label: String) -> CGFloat {
-        let font = NSFont.systemFont(ofSize: accessoryFontSize, weight: .semibold)
+        let font = NSFont.c12(ofSize: accessoryFontSize, weight: .semibold)
         let textWidth = (label as NSString).size(withAttributes: [.font: font]).width
         return ceil(textWidth) + 8
     }
@@ -1225,7 +1225,7 @@ struct TabItemView: View {
         HStack(spacing: 0) {
             if let shortcutHintLabel, showsShortcutHint {
                 Text(shortcutHintLabel)
-                    .font(.system(size: accessoryFontSize, weight: .semibold, design: .rounded))
+                    .font(.c12(size: accessoryFontSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
@@ -1258,7 +1258,7 @@ struct TabItemView: View {
                     } label: {
                         // c12: the close-pane button's glyph and size.
                         Image(systemName: "xmark")
-                            .font(.system(size: appearance.splitToolbarButtonIconSize))
+                            .font(.c12(size: appearance.splitToolbarButtonIconSize))
                             .foregroundStyle(
                                 isCloseHovered
                                     ? activeInk
@@ -1319,7 +1319,7 @@ struct TabItemView: View {
         ZStack(alignment: .center) {
             if let shortcutHintLabel {
                 Text(shortcutHintLabel)
-                    .font(.system(size: accessoryFontSize, weight: .semibold, design: .rounded))
+                    .font(.c12(size: accessoryFontSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
@@ -1728,7 +1728,7 @@ struct TabItemView: View {
                 if isSelected || isHovered || isCloseHovered
                     || (!tab.isDirty && (!tab.showsNotificationBadge || tab.activityState == .waiting)) {
                     Image(systemName: "pin.fill")
-                        .font(.system(size: appearance.tabCloseIconSize, weight: .semibold))
+                        .font(.c12(size: appearance.tabCloseIconSize, weight: .semibold))
                         .foregroundStyle(inactiveInk)
                         .frame(width: accessorySlotSize, height: accessorySlotSize)
                         .saturation(saturation)
@@ -1740,7 +1740,7 @@ struct TabItemView: View {
                     onClose()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: appearance.tabCloseIconSize, weight: .semibold))
+                        .font(.c12(size: appearance.tabCloseIconSize, weight: .semibold))
                         .foregroundStyle(
                             isCloseHovered
                                 ? activeInk

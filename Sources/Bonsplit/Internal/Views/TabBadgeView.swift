@@ -46,7 +46,7 @@ struct TabBadgeView: View {
             return tint(colorHex) == nil ? 0 : size
         }
         if glyph.hasPrefix("sf:") { return size + (tint(colorHex) == nil ? 0 : 4) }
-        let font = NSFont.systemFont(ofSize: max(8, size * 0.78), weight: .semibold)
+        let font = NSFont.c12(ofSize: max(8, size * 0.78), weight: .semibold)
         let text = ceil((glyph as NSString).size(withAttributes: [.font: font]).width)
         return max(size, text + (tint(colorHex) == nil ? 0 : 4))
     }
@@ -92,11 +92,11 @@ struct TabBadgeView: View {
         let ink = onTint ? Color.white : foreground
         if glyph.hasPrefix("sf:") {
             Image(systemName: String(glyph.dropFirst(3)))
-                .font(.system(size: max(8, size * 0.7), weight: .semibold))
+                .font(.c12(size: max(8, size * 0.7), weight: .semibold))
                 .foregroundStyle(ink)
         } else {
             Text(glyph)
-                .font(.system(size: max(8, size * 0.78), weight: .semibold))
+                .font(.c12(size: max(8, size * 0.78), weight: .semibold))
                 .lineLimit(1)
                 .foregroundStyle(ink)
         }

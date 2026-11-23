@@ -17,7 +17,7 @@ enum TabSheetMetrics {
     /// Fixed within a language, so nothing moves while the app runs.
     static let numberWidth: CGFloat = {
         let sample = TabSheetFormat.tabLabel(9999)
-        let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .bold)
+        let font = NSFont.c12(ofSize: 11, weight: .bold)
         let text = ceil((sample as NSString).size(withAttributes: [.font: font]).width)
         return max(68, text + numberTrailingInset + 2)
     }()
@@ -87,7 +87,7 @@ struct TabSheetLayout: Equatable {
     /// Compact sheets use a narrower Panel column: sized for "Panel 999", never below 56.
     private static let compactNumberWidth: CGFloat = {
         let sample = TabSheetFormat.tabLabel(999)
-        let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .bold)
+        let font = NSFont.c12(ofSize: 11, weight: .bold)
         return max(56, ceil((sample as NSString).size(withAttributes: [.font: font]).width) + 10)
     }()
 
@@ -243,7 +243,7 @@ enum TabSheetFormat {
 struct TabSheetAgeText: View {
     let since: Date
     let now: Date
-    var font: Font = .system(size: 11, design: .monospaced)
+    var font: Font = .c12(size: 11, design: .monospaced)
 
     var body: some View {
         Text(TabSheetFormat.age(from: since, to: now))
@@ -271,7 +271,7 @@ enum TabCountCellMetrics {
 
     static func font(size: CGFloat, name: String?) -> NSFont {
         if let name, let font = NSFont(name: name, size: size) { return font }
-        return NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+        return NSFont.c12(ofSize: size, weight: .regular)
     }
 
     /// The empty space beside a glyph inside a toolbar button.
@@ -358,7 +358,7 @@ struct TabCountCell: View {
                     : Color.primary.opacity(isHovered ? 0.09 : 0))
         )
         .padding(.leading, TabCountCellMetrics.dividerGap)
-        .font(.system(size: iconSize))
+        .font(.c12(size: iconSize))
         .foregroundStyle(isOpen ? openInk : TabBarColors.splitActionIcon(for: appearance, isPressed: false))
         .frame(
             width: TabCountCellMetrics.width(for: count, appearance: appearance, trailingGap: trailingGap),

@@ -15,7 +15,7 @@ struct TabLayoutSwitchView: View {
     var beforeSwitch: () -> Void = {}
 
     static let height: CGFloat = 16
-    private static let font = NSFont.systemFont(ofSize: 10, weight: .semibold)
+    private static let font = NSFont.c12(ofSize: 10, weight: .semibold)
 
     /// Wide enough for either label at full size, never below 36.
     static func segmentWidth(_ config: BonsplitController.TabLayoutSwitch) -> CGFloat {
@@ -59,7 +59,7 @@ struct TabLayoutSwitchView: View {
             controller.switchTabLayout(to: layout, fromPane: paneId)
         } label: {
             Text(label)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.c12(size: 10, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .foregroundStyle(isCurrent ? palette.text : (isHovered ? palette.dimText : palette.faintText))

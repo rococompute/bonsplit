@@ -52,9 +52,9 @@ final class TabSheetGridTests: XCTestCase {
     /// without truncating: the grid never reflows to make room.
     func testLocalizedTextFitsItsColumns() throws {
         let locales = ["en", "ja", "ko", "ru", "uk", "zh-Hans", "zh-Hant"]
-        let header = NSFont.systemFont(ofSize: 10, weight: .bold)
-        let bold11 = NSFont.systemFont(ofSize: 11, weight: .bold)
-        let mono11 = NSFont.monospacedSystemFont(ofSize: 11, weight: .bold)
+        let header = NSFont.c12(ofSize: 10, weight: .bold)
+        let bold11 = NSFont.c12(ofSize: 11, weight: .bold)
+        let mono11 = NSFont.c12(ofSize: 11, weight: .bold)
         func width(_ text: String, _ font: NSFont, kern: CGFloat = 0) -> CGFloat {
             (text as NSString).size(withAttributes: [.font: font, .kern: kern]).width
         }
@@ -287,7 +287,7 @@ final class TabSheetGridTests: XCTestCase {
 
     @MainActor
     func testLayoutSwitchSegmentsHoldTheWiderLabel() {
-        let font = NSFont.systemFont(ofSize: 10, weight: .semibold)
+        let font = NSFont.c12(ofSize: 10, weight: .semibold)
         func width(_ text: String) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width }
         for (tabs, rail) in [("Tabs", "Rail"), ("Вкладки", "Панель"), ("タブ", "レール"), ("탭", "레일")] {
             let config = BonsplitController.TabLayoutSwitch(

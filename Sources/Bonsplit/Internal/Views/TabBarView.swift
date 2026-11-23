@@ -330,7 +330,7 @@ struct CollapsedTabCloseButton: View {
         } label: {
             // c12: the close-pane button's glyph and size.
             Image(systemName: "xmark")
-                .font(.system(size: appearance.splitToolbarButtonIconSize))
+                .font(.c12(size: appearance.splitToolbarButtonIconSize))
                 .foregroundStyle(
                     isHovered
                         ? (ink ?? TabBarColors.activeText(for: appearance))
@@ -746,7 +746,7 @@ struct TabBarView<TrailingAccessory: View>: View {
                         collapsedKindGlyph(glyph)
                     }
                     Text(title)
-                        .font(.system(size: appearance.tabTitleFontSize, weight: .semibold))
+                        .font(.c12(size: appearance.tabTitleFontSize, weight: .semibold))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .foregroundStyle(ink ?? palette.text)
@@ -1151,7 +1151,7 @@ struct TabBarView<TrailingAccessory: View>: View {
 
     private func measuredTitleWidth(_ title: String, bold: Bool) -> CGFloat {
         let weight: NSFont.Weight = bold ? .semibold : .regular
-        let font = NSFont.systemFont(ofSize: appearance.tabTitleFontSize, weight: weight)
+        let font = NSFont.c12(ofSize: appearance.tabTitleFontSize, weight: weight)
         return ceil((title as NSString).size(withAttributes: [.font: font]).width)
     }
 
@@ -1368,7 +1368,7 @@ struct TabBarView<TrailingAccessory: View>: View {
                 }
 
                 Text(activeTab?.title ?? "")
-                    .font(.system(size: appearance.tabTitleFontSize, weight: .semibold))
+                    .font(.c12(size: appearance.tabTitleFontSize, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .foregroundStyle(ink ?? palette.text)
@@ -1747,7 +1747,7 @@ struct TabBarView<TrailingAccessory: View>: View {
                     collapsedKindGlyph(glyph)
                 }
                 Text(tab.title)
-                    .font(.system(size: appearance.tabTitleFontSize, weight: .semibold))
+                    .font(.c12(size: appearance.tabTitleFontSize, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .foregroundStyle(gold)
@@ -2096,7 +2096,7 @@ struct AgentSpawnButtonCluster: View {
             )
 
             Text("\u{25BE}")
-                .font(.system(size: 9, weight: .semibold))
+                .font(.c12(size: 9, weight: .semibold))
                 .foregroundStyle(TabBarColors.splitActionIcon(for: appearance, isPressed: false))
                 .frame(width: 13, height: appearance.splitToolbarButtonFrameSize)
                 .background(
@@ -2188,14 +2188,14 @@ public struct SplitToolbarButton: View {
             Group {
                 if let labelText {
                     Text(labelText)
-                        .font(.system(size: appearance.splitToolbarButtonIconSize, weight: .semibold))
+                        .font(.c12(size: appearance.splitToolbarButtonIconSize, weight: .semibold))
                 } else if let tint {
                     Image(systemName: systemImage)
-                        .font(.system(size: appearance.splitToolbarButtonIconSize))
+                        .font(.c12(size: appearance.splitToolbarButtonIconSize))
                         .foregroundStyle(tint)
                 } else {
                     Image(systemName: systemImage)
-                        .font(.system(size: appearance.splitToolbarButtonIconSize))
+                        .font(.c12(size: appearance.splitToolbarButtonIconSize))
                 }
             }
             .frame(width: appearance.splitToolbarButtonFrameSize,
@@ -2207,7 +2207,7 @@ public struct SplitToolbarButton: View {
             .overlay(alignment: .topTrailing) {
                 if let badge {
                     Text(badge)
-                        .font(.system(size: max(7, appearance.splitToolbarButtonIconSize - 4), weight: .semibold).monospacedDigit())
+                        .font(.c12(size: max(7, appearance.splitToolbarButtonIconSize - 4), weight: .semibold).monospacedDigit())
                         .lineLimit(1)
                         .fixedSize()
                         // An untinted badge fills with the glyph's own icon

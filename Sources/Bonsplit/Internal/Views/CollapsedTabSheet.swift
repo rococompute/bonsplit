@@ -806,7 +806,7 @@ struct CollapsedTabSheetView: View {
         trailingInset: CGFloat = 0
     ) -> some View {
         Text(text.uppercased())
-            .font(.system(size: 10, weight: .bold))
+            .font(.c12(size: 10, weight: .bold))
             .tracking(0.6)
             .foregroundStyle(palette.faintText)
             .lineLimit(1)
@@ -837,7 +837,7 @@ struct CollapsedTabSheetView: View {
                 )
             }
         }
-        .font(.system(size: 11))
+        .font(.c12(size: 11))
         .monospacedDigit()
         .padding(.horizontal, 10)
         .frame(height: M.footerHeight)
@@ -865,7 +865,7 @@ struct CollapsedTabSheetView: View {
 
     private func dash() -> some View {
         Text("—")
-            .font(.system(size: 12))
+            .font(.c12(size: 12))
             .foregroundStyle(palette.dash)
             .lineLimit(1)
     }
@@ -885,7 +885,7 @@ struct CollapsedTabSheetView: View {
             column(width: layout.numberWidth, alignment: .trailing) {
                 if let ordinal = tab.displayOrdinal {
                     Text(TabSheetFormat.tabLabel(ordinal))
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .font(.c12(size: 11, weight: .bold, design: .monospaced))
                         .foregroundStyle(isSelected ? gold : palette.faintText)
                         .lineLimit(1)
                         .padding(.trailing, layout.numberTrailingInset)
@@ -906,7 +906,7 @@ struct CollapsedTabSheetView: View {
                 HStack(spacing: 0) {
                     HStack(spacing: 5) {
                         Text(title)
-                            .font(.system(size: appearance.tabTitleFontSize + 1, weight: isSelected ? .bold : .regular))
+                            .font(.c12(size: appearance.tabTitleFontSize + 1, weight: isSelected ? .bold : .regular))
                             .lineLimit(1)
                             .truncationMode(.tail)
                             .foregroundStyle(isSelected ? palette.text : (isHovered ? palette.text : palette.dimText))
@@ -932,7 +932,7 @@ struct CollapsedTabSheetView: View {
                 HStack(spacing: 4) {
                     if layout.typeOnLineTwo, let type = Self.typeText(tab), !type.isEmpty {
                         Text(type + " ·")
-                            .font(.system(size: 11))
+                            .font(.c12(size: 11))
                             .foregroundStyle(agentInk(tab) ?? palette.faintText)
                             .lineLimit(1)
                             .layoutPriority(1)
@@ -953,7 +953,7 @@ struct CollapsedTabSheetView: View {
                                 .foregroundStyle(palette.dimText)
                         case .text(let text):
                             Text(text)
-                                .font(.system(size: 11, design: .monospaced))
+                                .font(.c12(size: 11, design: .monospaced))
                                 .monospacedDigit()
                                 .lineLimit(1)
                                 .truncationMode(.tail)
@@ -971,7 +971,7 @@ struct CollapsedTabSheetView: View {
             // this close never reads as the controls row's close-area button.
             column(width: M.gripWidth, alignment: .center) {
                 Text("\u{22EE}\u{22EE}")
-                    .font(.system(size: 13))
+                    .font(.c12(size: 13))
                     .tracking(-2)
                     .foregroundStyle(isHovered || isSelected ? palette.dimText : palette.faintText.opacity(0.7))
                     .help(TabSheetFormat.localized("tabBar.sheet.dragHandle.help", "Drag to reorder or move"))
@@ -1086,7 +1086,7 @@ struct CollapsedTabSheetView: View {
     private func typeCell(_ tab: TabItem) -> some View {
         if let label = tab.detail?.agentLabel, !label.isEmpty {
             Text(label)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.c12(size: 10, weight: .semibold))
                 .foregroundStyle(agentInk(tab) ?? palette.chipText)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -1098,7 +1098,7 @@ struct CollapsedTabSheetView: View {
                 .frame(maxWidth: M.typeWidth - 12, alignment: .leading)
         } else if let label = tab.detail?.typeLabel, !label.isEmpty {
             Text(label)
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundStyle(palette.dimText)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -1116,10 +1116,10 @@ struct CollapsedTabSheetView: View {
                 Text(TabSheetFormat.statusWord(status.kind))
                     .lineLimit(1)
                 if let since = status.since {
-                    TabSheetAgeText(since: since, now: now, font: .system(size: 11, weight: status.kind == .idle || status.kind == .cold ? .semibold : .bold))
+                    TabSheetAgeText(since: since, now: now, font: .c12(size: 11, weight: status.kind == .idle || status.kind == .cold ? .semibold : .bold))
                 }
             }
-            .font(.system(size: 11, weight: status.kind == .idle || status.kind == .cold ? .semibold : .bold))
+            .font(.c12(size: 11, weight: status.kind == .idle || status.kind == .cold ? .semibold : .bold))
             .foregroundStyle(color)
         } else {
             dash()
@@ -1143,7 +1143,7 @@ struct CollapsedTabSheetView: View {
     private func subtitleCell(_ tab: TabItem, emphasized: Bool) -> some View {
         if let subtitle = tab.detail?.subtitle, !subtitle.isEmpty {
             Text(subtitle)
-                .font(.system(size: 12))
+                .font(.c12(size: 12))
                 .foregroundStyle(emphasized ? palette.dimText : palette.faintText)
                 .lineLimit(1)
                 .truncationMode(.tail)

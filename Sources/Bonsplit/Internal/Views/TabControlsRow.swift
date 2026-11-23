@@ -68,7 +68,7 @@ struct TabControlsRow: View {
                 .disabled(!canClosePane)
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.c12(size: 12, weight: .semibold))
                 .frame(width: appearance.splitToolbarButtonFrameSize, height: appearance.splitToolbarButtonFrameSize)
         }
         .menuStyle(.borderlessButton)

@@ -261,7 +261,7 @@ struct TabRailView: View {
 
     private var headerCount: some View {
         Text(TabSheetFormat.tabsFooter(count: pane.tabs.count).uppercased())
-            .font(.system(size: 10, weight: .bold))
+            .font(.c12(size: 10, weight: .bold))
             .tracking(0.6)
             .foregroundStyle(palette.faintText)
             .lineLimit(1)
@@ -286,7 +286,7 @@ struct TabRailView: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
                     Text(title)
-                        .font(.system(size: appearance.tabTitleFontSize + 0.5, weight: isSelected ? .bold : .regular))
+                        .font(.c12(size: appearance.tabTitleFontSize + 0.5, weight: isSelected ? .bold : .regular))
                         .foregroundStyle(isSelected || isHovered ? palette.text : palette.dimText)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -308,7 +308,7 @@ struct TabRailView: View {
                 Group {
                     if let ordinal = tab.displayOrdinal {
                         Text(TabSheetFormat.tabLabel(ordinal))
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .font(.c12(size: 10, weight: .bold, design: .monospaced))
                             .foregroundStyle(isSelected ? gold : palette.faintText)
                             .lineLimit(1)
                             .fixedSize()
@@ -393,19 +393,19 @@ struct TabRailView: View {
                 Text(TabSheetFormat.statusWord(status.kind))
                     .lineLimit(1)
                 if let since = status.since {
-                    TabSheetAgeText(since: since, now: now, font: .system(size: 11, weight: .semibold))
+                    TabSheetAgeText(since: since, now: now, font: .c12(size: 11, weight: .semibold))
                 }
             }
-            .font(.system(size: 11, weight: .semibold))
+            .font(.c12(size: 11, weight: .semibold))
             .foregroundStyle(statusColor(status.kind, tab: tab))
         } else if let subtitle = tab.detail?.subtitle, !subtitle.isEmpty {
             Text(subtitle)
-                .font(.system(size: 11))
+                .font(.c12(size: 11))
                 .foregroundStyle(palette.faintText)
                 .lineLimit(1)
                 .truncationMode(.tail)
         } else {
-            Text("—").font(.system(size: 11)).foregroundStyle(palette.dash)
+            Text("—").font(.c12(size: 11)).foregroundStyle(palette.dash)
         }
     }
 
