@@ -122,6 +122,23 @@ enum TabBarStyling {
         return (left: left, right: right)
     }
 
+    /// The content corners the pane rule can round: a side whose rule
+    /// segment is at least `radius` long. With no selected tab in the bar
+    /// the rule spans the whole width, so both sides qualify.
+    static func roundedContentCorners(
+        segments: (left: CGFloat, right: CGFloat),
+        totalWidth: CGFloat,
+        hasGap: Bool,
+        radius: CGFloat
+    ) -> PaneTopCorners {
+        guard radius > 0 else { return .square }
+        guard hasGap else {
+            let fits = totalWidth >= 2 * radius
+            return PaneTopCorners(leading: fits, trailing: fits)
+        }
+        return PaneTopCorners(leading: segments.left >= radius, trailing: segments.right >= radius)
+    }
+
     static func trailingTabContentInset(
         effectiveChromeWidth: CGFloat,
         isMinimalMode: Bool
@@ -1967,16 +1984,34 @@ struct TabBarView<TrailingAccessory: View>: View {
                 totalWidth: geometry.size.width,
                 gap: gapRange
             )
+            let radius = appearance.paneCornerRadius
+            let corners = TabBarStyling.roundedContentCorners(
+                segments: segments,
+                totalWidth: geometry.size.width,
+                hasGap: gapRange != nil,
+                radius: radius
+            )
+            // A rounded corner's curve is drawn by the host with the content's
+            // border, so the rule stops `radius` short of that side.
+            let leadingInset = corners.leading ? radius : 0
+            let trailingInset = corners.trailing ? radius : 0
+            let leftWidth = gapRange == nil
+                ? segments.left - leadingInset - trailingInset
+                : segments.left - leadingInset
+            let rightWidth = gapRange == nil ? 0 : segments.right - trailingInset
 
             HStack(spacing: 0) {
                 Rectangle()
                     .fill(separator)
-                    .frame(width: segments.left, height: thickness)
+                    .frame(width: max(0, leftWidth), height: thickness)
+                    .padding(.leading, leadingInset)
                 Spacer(minLength: 0)
                 Rectangle()
                     .fill(separator)
-                    .frame(width: segments.right, height: thickness)
+                    .frame(width: max(0, rightWidth), height: thickness)
+                    .padding(.trailing, gapRange == nil ? 0 : trailingInset)
             }
+            .preference(key: PaneTopCornersPreferenceKey.self, value: corners)
         }
         .frame(height: thickness)
         .allowsHitTesting(false)

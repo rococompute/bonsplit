@@ -2101,6 +2101,29 @@ final class BonsplitTests: XCTestCase {
         XCTAssertEqual(segments.right, 0, accuracy: 0.0001)
     }
 
+    func testPaneRuleRoundsOnlyTheSidesItReaches() {
+        // Selected tab flush with the leading edge: only the trailing corner rounds.
+        XCTAssertEqual(
+            TabBarStyling.roundedContentCorners(segments: (left: 2, right: 300), totalWidth: 400, hasGap: true, radius: 8),
+            PaneTopCorners(leading: false, trailing: true)
+        )
+        // Selected tab in the middle: both corners round.
+        XCTAssertEqual(
+            TabBarStyling.roundedContentCorners(segments: (left: 120, right: 160), totalWidth: 400, hasGap: true, radius: 8),
+            PaneTopCorners(leading: true, trailing: true)
+        )
+        // No selected tab in the bar: the rule spans the width.
+        XCTAssertEqual(
+            TabBarStyling.roundedContentCorners(segments: (left: 400, right: 0), totalWidth: 400, hasGap: false, radius: 8),
+            PaneTopCorners(leading: true, trailing: true)
+        )
+        // No radius: square.
+        XCTAssertEqual(
+            TabBarStyling.roundedContentCorners(segments: (left: 120, right: 160), totalWidth: 400, hasGap: true, radius: 0),
+            .square
+        )
+    }
+
     @MainActor
     func testPaneDropOverlayDoesNotResizeHostedContentDuringHover() {
         let window = NSWindow(

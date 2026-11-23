@@ -268,6 +268,12 @@ extension BonsplitConfiguration {
         /// Height of the selected-tab active-state underbar.
         public var tabActiveIndicatorHeight: CGFloat
 
+        /// Corner radius of a pane's outline: the selected tab's top corners
+        /// and the content's corners where the pane rule meets its sides. Zero
+        /// keeps square corners. Hosts read which content corners are rounded
+        /// from `EnvironmentValues.bonsplitPaneTopCorners`.
+        public var paneCornerRadius: CGFloat = 0
+
         /// When true, tabs with a `displayOrdinal` render it as an "N: " title
         /// prefix so operators can address a tab by its spoken number.
         public var showTabOrdinals: Bool

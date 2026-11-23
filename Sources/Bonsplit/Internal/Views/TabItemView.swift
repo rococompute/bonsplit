@@ -286,16 +286,48 @@ struct SelectedTabOutline: View {
     var body: some View {
         let color = tint ?? TabBarColors.paneBorder(for: appearance, focused: isFocused)
         let thickness = Self.thickness(focused: isFocused)
-        ZStack(alignment: .top) {
-            HStack(spacing: 0) {
-                color.frame(width: thickness)
-                Spacer(minLength: 0)
-                color.frame(width: thickness)
+        Group {
+            if appearance.paneCornerRadius > 0 {
+                RoundedTabOutlineShape(
+                    radius: appearance.paneCornerRadius,
+                    sideThickness: thickness,
+                    topThickness: appearance.tabActiveIndicatorHeight
+                )
+                .fill(color, style: FillStyle(eoFill: true))
+            } else {
+                ZStack(alignment: .top) {
+                    HStack(spacing: 0) {
+                        color.frame(width: thickness)
+                        Spacer(minLength: 0)
+                        color.frame(width: thickness)
+                    }
+                    color.frame(height: appearance.tabActiveIndicatorHeight)
+                }
             }
-            color.frame(height: appearance.tabActiveIndicatorHeight)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// The selected tab's outline with rounded top corners: the band between the
+/// tab's top-rounded rectangle and the same shape inset by the side and top
+/// thicknesses, open at the bottom (both share the bottom edge).
+struct RoundedTabOutlineShape: Shape {
+    var radius: CGFloat
+    var sideThickness: CGFloat
+    var topThickness: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = TopRoundedRectangle(radius: radius).path(in: rect)
+        let inner = CGRect(
+            x: rect.minX + sideThickness,
+            y: rect.minY + topThickness,
+            width: max(0, rect.width - 2 * sideThickness),
+            height: max(0, rect.height - topThickness)
+        )
+        path.addPath(TopRoundedRectangle(radius: max(0, radius - sideThickness)).path(in: inner))
+        return path
     }
 }
 
@@ -813,6 +845,7 @@ struct TabItemView: View {
                 tabBackground
                     // Keep every unselected tab's fill off the pane's top rule.
                     .padding(.bottom, isSelected ? 0 : SelectedTabOutline.thickness(focused: isFocusedPane))
+                    .clipShape(TopRoundedRectangle(radius: appearance.paneCornerRadius))
                     .saturation(customAccentNSColor() == nil ? saturation : 1)
             )
             .overlay {
@@ -828,7 +861,7 @@ struct TabItemView: View {
                 }
             }
             .overlay {
-                Rectangle()
+                TopRoundedRectangle(radius: appearance.paneCornerRadius)
                     .fill(TabBarColors.activeIndicator(for: appearance).opacity(flashOpacity))
                     .allowsHitTesting(false)
             }

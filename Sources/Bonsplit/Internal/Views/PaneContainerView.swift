@@ -191,6 +191,8 @@ struct PaneContainerView<Content: View, EmptyContent: View, TrailingAccessory: V
     @State private var dropLifecycle: PaneDropLifecycle = .idle
     /// The area's width, for sizing the rail (about 38%, clamped to 200-300pt).
     @State private var areaWidth: CGFloat = 0
+    /// Reported by the tab bar's pane rule; handed to the content.
+    @State private var paneTopCorners: PaneTopCorners = .square
     /// 0 while the rail is tucked at the area's left edge, 1 once it has slid in.
     @State private var railReveal: CGFloat = 1
 
@@ -225,6 +227,13 @@ struct PaneContainerView<Content: View, EmptyContent: View, TrailingAccessory: V
         .clipped()
     }
 
+    /// The content's rounded top corners: only under a tab bar, and never
+    /// beside a docked rail, which takes the leading edge.
+    private var contentTopCorners: PaneTopCorners {
+        guard bonsplitController.configuration.appearance.showsTabBar else { return .square }
+        return PaneTopCorners(leading: paneTopCorners.leading && !showsRail, trailing: paneTopCorners.trailing)
+    }
+
     private var isTabDragActive: Bool {
         controller.draggingTab != nil || controller.activeDragTab != nil
     }
@@ -239,6 +248,7 @@ struct PaneContainerView<Content: View, EmptyContent: View, TrailingAccessory: V
                     showSplitButtons: showSplitButtons,
                     trailingAccessory: trailingAccessoryBuilder
                 )
+                .onPreferenceChange(PaneTopCornersPreferenceKey.self) { paneTopCorners = $0 }
             }
 
             // Content area with drop zones. In Rail layout the rail docks on the
@@ -248,6 +258,7 @@ struct PaneContainerView<Content: View, EmptyContent: View, TrailingAccessory: V
                     railView
                 }
                 contentAreaWithDropZones
+                    .environment(\.bonsplitPaneTopCorners, contentTopCorners)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
