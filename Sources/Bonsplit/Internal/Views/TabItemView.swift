@@ -1650,7 +1650,10 @@ struct TabItemView: View {
     @ViewBuilder
     private var tabBackground: some View {
         ZStack(alignment: .top) {
-            // Background fill: the host color when set, else selected / hover.
+            // Background fill: the host color when set. c12: no grey fill on a
+            // selected or hovered tab; the outline carries both. The selected
+            // tab still fills with the bar's own colour so it covers the pane's
+            // top rule under it and stays open to its pane.
             // The color is the tab's identity, so like an emoji badge it keeps
             // full saturation in unfocused areas (see the caller).
             if let fill = customAccentNSColor() {
@@ -1662,13 +1665,7 @@ struct TabItemView: View {
                     ))
             } else if isSelected {
                 Rectangle()
-                    .fill(TabBarColors.activeTabBackground(for: appearance))
-            } else if isLinkedHover {
-                Rectangle()
-                    .fill(TabBarColors.linkedTabBackground(for: appearance))
-            } else if TabItemStyling.shouldShowHoverBackground(isHovered: isHovered, isSelected: isSelected) {
-                Rectangle()
-                    .fill(TabBarColors.hoveredTabBackground(for: appearance))
+                    .fill(TabBarColors.barBackground(for: appearance))
             } else {
                 Color.clear
             }
