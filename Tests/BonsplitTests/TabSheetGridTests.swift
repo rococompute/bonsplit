@@ -111,7 +111,7 @@ final class TabSheetGridTests: XCTestCase {
     }
 
     func testFlaggedInkReadsOnALightSheet() {
-        let flag = NSColor(bonsplitHex: "#9D8AD9")!
+        let flag = NSColor(bonsplitHex: "#6C71C4")!
         XCTAssertLessThan(TabBarColors.contrastRatio(flag, .white), 4.5)
         let deep = TabBarColors.inkDeepened(flag, against: .white, minRatio: 4.5)
         XCTAssertGreaterThanOrEqual(TabBarColors.contrastRatio(deep, .white), 4.5)

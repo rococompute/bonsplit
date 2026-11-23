@@ -1133,7 +1133,7 @@ struct CollapsedTabSheetView: View {
         case .flagged:
             // The tab's own flag colour, deepened on a light sheet until it reads.
             let mark = tab.activityPresentation?.colorOverrideHex.flatMap(NSColor.init(bonsplitHex:))
-                ?? NSColor(bonsplitHex: "#9D8AD9")!
+                ?? NSColor(bonsplitHex: "#6C71C4")!
             return TabBarColors.readableInk(mark, for: appearance)
         case .idle, .cold: return palette.faintText
         }

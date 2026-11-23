@@ -415,7 +415,7 @@ struct TabRailView: View {
         case .waiting: return TabBarColors.activity(.waiting, for: appearance)
         case .flagged:
             let mark = tab.activityPresentation?.colorOverrideHex.flatMap(NSColor.init(bonsplitHex:))
-                ?? NSColor(bonsplitHex: "#9D8AD9")!
+                ?? NSColor(bonsplitHex: "#6C71C4")!
             return TabBarColors.readableInk(mark, for: appearance)
         case .idle, .cold: return palette.faintText
         }

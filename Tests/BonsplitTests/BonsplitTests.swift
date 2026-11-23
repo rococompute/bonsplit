@@ -1766,7 +1766,7 @@ final class BonsplitTests: XCTestCase {
     func testActivityPresentationRoundTripsWithoutHostSemantics() throws {
         let startedAt = Date(timeIntervalSince1970: 1_700_000_000)
         let presentation = BonsplitTabActivityPresentation(
-            colorOverrideHex: "#9D8AD9",
+            colorOverrideHex: "#6C71C4",
             motion: .binaryFlash,
             alternatesWithBaseColor: true,
             suppressesDefaultMotion: true,
@@ -1864,7 +1864,7 @@ final class BonsplitTests: XCTestCase {
 
     func testExpandedActivityMotionPreservesDefaultForColorAndAccessibilityPresentation() {
         let presentation = BonsplitTabActivityPresentation(
-            colorOverrideHex: "#9D8AD9",
+            colorOverrideHex: "#6C71C4",
             accessibilityValue: "Escalated"
         )
         XCTAssertEqual(
