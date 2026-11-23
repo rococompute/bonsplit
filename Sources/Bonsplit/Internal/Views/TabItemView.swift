@@ -779,6 +779,8 @@ struct TabItemView: View {
 
     let tab: TabItem
     let isSelected: Bool
+    /// The unread pulse colour when this selected tab has an unseen update.
+    var unreadPulseColor: Color? = nil
     let showsZoomIndicator: Bool
     let appearance: BonsplitConfiguration.Appearance
     let saturation: Double
@@ -858,7 +860,12 @@ struct TabItemView: View {
                     .saturation(customAccentNSColor() == nil ? saturation : 1)
             )
             .overlay {
-                if isSelected || showsHoverOutline {
+                if isSelected, let pulse = unreadPulseColor {
+                    // An unseen update: the focused outline in the pulsing colour.
+                    UnreadPulsing {
+                        SelectedTabOutline(appearance: appearance, isFocused: true, tint: pulse)
+                    }
+                } else if isSelected || showsHoverOutline {
                     // Draw after desaturation so inactive panes can preview blue
                     // edges without changing their grey rule below the tabs.
                     SelectedTabOutline(

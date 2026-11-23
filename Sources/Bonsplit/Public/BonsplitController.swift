@@ -34,6 +34,12 @@ public final class BonsplitController {
     /// Configuration for behavior and appearance
     public var configuration: BonsplitConfiguration
 
+    /// Tabs whose surface has an update the operator has not seen. A pane
+    /// whose selected tab is listed pulses its outline in
+    /// `Appearance.unreadHighlightHex` (`PaneUnreadPulse`). The host keeps
+    /// it current; assign only on change.
+    public var unreadHighlightTabIds: Set<TabID> = []
+
     /// When false, drop delegates reject all drags. Set to false for inactive workspaces
     /// so their views (kept alive in a ZStack for state preservation) don't intercept drags
     /// meant for the active workspace.

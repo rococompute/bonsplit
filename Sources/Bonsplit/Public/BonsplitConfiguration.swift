@@ -274,6 +274,11 @@ extension BonsplitConfiguration {
         /// from `EnvironmentValues.bonsplitPaneTopCorners`.
         public var paneCornerRadius: CGFloat = 0
 
+        /// Colour of a pane whose selected tab has an unseen update
+        /// (`BonsplitController.unreadHighlightTabIds`), pulsing on
+        /// `PaneUnreadPulse`. Nil turns the highlight off.
+        public var unreadHighlightHex: String? = nil
+
         /// When true, tabs with a `displayOrdinal` render it as an "N: " title
         /// prefix so operators can address a tab by its spoken number.
         public var showTabOrdinals: Bool

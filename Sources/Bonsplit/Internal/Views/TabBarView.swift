@@ -1537,6 +1537,7 @@ struct TabBarView<TrailingAccessory: View>: View {
         TabItemView(
             tab: tab,
             isSelected: pane.selectedTabId == tab.id,
+            unreadPulseColor: pane.selectedTabId == tab.id ? unreadPulseColor : nil,
             showsZoomIndicator: showsZoomIndicator,
             appearance: appearance,
             saturation: tabBarSaturation,
@@ -1973,10 +1974,30 @@ struct TabBarView<TrailingAccessory: View>: View {
             .fill(barFill)
     }
 
+    /// The unread pulse colour while this pane's selected tab has an unseen
+    /// update (`BonsplitController.unreadHighlightTabIds`).
+    private var unreadPulseColor: Color? {
+        guard let selectedTabId = pane.selectedTabId,
+              controller.unreadHighlightTabIds.contains(TabID(id: selectedTabId)) else { return nil }
+        return TabBarColors.unreadHighlight(for: appearance)
+    }
+
+    @ViewBuilder
     private var paneTopBorder: some View {
-        let thickness = SelectedTabOutline.thickness(focused: isFocused)
-        return GeometryReader { geometry in
-            let separator = TabBarColors.paneBorder(for: appearance, focused: isFocused)
+        if let pulse = unreadPulseColor {
+            UnreadPulsing {
+                paneRule(color: pulse, thickness: SelectedTabOutline.thickness(focused: true))
+            }
+        } else {
+            paneRule(
+                color: TabBarColors.paneBorder(for: appearance, focused: isFocused),
+                thickness: SelectedTabOutline.thickness(focused: isFocused)
+            )
+        }
+    }
+
+    private func paneRule(color separator: Color, thickness: CGFloat) -> some View {
+        GeometryReader { geometry in
             let gapRange: ClosedRange<CGFloat>? = selectedTabFrameInBar.map { frame in
                 (frame.minX + thickness)...max(frame.minX + thickness, frame.maxX - thickness)
             }

@@ -2101,6 +2101,14 @@ final class BonsplitTests: XCTestCase {
         XCTAssertEqual(segments.right, 0, accuracy: 0.0001)
     }
 
+    func testUnreadPulseBreathesBetweenFaintAndFullerOnOnePeriod() {
+        let period = PaneUnreadPulse.period
+        XCTAssertEqual(PaneUnreadPulse.opacity(at: 0), PaneUnreadPulse.minimumOpacity, accuracy: 0.0001)
+        XCTAssertEqual(PaneUnreadPulse.opacity(at: period / 2), PaneUnreadPulse.maximumOpacity, accuracy: 0.0001)
+        XCTAssertEqual(PaneUnreadPulse.opacity(at: period * 3.25), PaneUnreadPulse.opacity(at: period * 0.25), accuracy: 0.0001)
+        XCTAssertLessThan(PaneUnreadPulse.maximumOpacity, 1, "The pulse stays a faint version of the colour.")
+    }
+
     func testInactivePaneSelectedTabTopIsTheBorderHairline() {
         var appearance = BonsplitConfiguration.Appearance()
         appearance.tabActiveIndicatorHeight = 3

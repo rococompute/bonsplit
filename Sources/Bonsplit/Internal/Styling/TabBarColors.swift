@@ -197,6 +197,11 @@ enum TabBarColors {
         chromeActiveIndicatorColor(for: appearance) ?? .controlAccentColor
     }
 
+    /// The unread pulse colour (`Appearance.unreadHighlightHex`), if set.
+    static func unreadHighlight(for appearance: BonsplitConfiguration.Appearance) -> Color? {
+        appearance.unreadHighlightHex.flatMap { NSColor(bonsplitHex: $0) }.map { Color(nsColor: $0) }
+    }
+
     /// Match c12's PanelFocusBorder, including its sRGB luminance when unfocused.
     static func paneBorder(for appearance: BonsplitConfiguration.Appearance, focused: Bool) -> Color {
         let indicator = nsColorActiveIndicator(for: appearance)
