@@ -162,7 +162,7 @@ enum TabActivityMarkMetrics {
 
     static func leadingEdgeInset(for state: BonsplitTabActivityState) -> CGFloat {
         _ = state
-        return 4
+        return 8
     }
 
     static func titleSpacing(for state: BonsplitTabActivityState) -> CGFloat {
@@ -270,9 +270,9 @@ struct TabActivityMarkVisibilityInput: Equatable {
 }
 
 enum SimplifiedTabGeometry {
-    static let unmarkedLeadingInset: CGFloat = 6
+    static let unmarkedLeadingInset: CGFloat = 8
     static let closeHitSize = CGSize(width: 28, height: 29)
-    static let closeTrailingInset: CGFloat = 3
+    static let closeTrailingInset: CGFloat = 8
 }
 
 /// A label's top and sides leave the rule below it untouched.

@@ -1653,7 +1653,7 @@ final class BonsplitTests: XCTestCase {
         // state change: equal visible size and equal leading accessory width.
         for state in BonsplitTabActivityState.allCases {
             XCTAssertEqual(TabActivityMarkMetrics.visibleSize(for: state), 10)
-            XCTAssertEqual(TabActivityMarkMetrics.leadingAccessoryWidth(for: state), 18)
+            XCTAssertEqual(TabActivityMarkMetrics.leadingAccessoryWidth(for: state), 26, "8pt edge, 10pt mark, 8pt to the title.")
         }
         XCTAssertEqual(SimplifiedTabGeometry.closeHitSize.width, 28)
         XCTAssertEqual(SimplifiedTabGeometry.closeHitSize.height, 29)
