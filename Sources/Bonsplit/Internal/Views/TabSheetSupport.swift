@@ -321,12 +321,17 @@ struct TabCountCell: View {
     /// follows; a divider's gap when the cell ends a block.
     var trailingGap: CGFloat = TabCountCellMetrics.spacing
 
+    /// The collapsed header puts the number first, so its close button can
+    /// sit directly right of the chevron.
+    var chevronTrails: Bool = false
+
     var body: some View {
         let openInk = Color(white: 0.1)
         let iconSize = appearance.splitToolbarButtonIconSize
         let buttonFrame = appearance.splitToolbarButtonFrameSize
         let glyphInset = TabCountCellMetrics.glyphInset(buttonFrame: buttonFrame, iconSize: iconSize)
         HStack(spacing: TabCountCellMetrics.spacing) {
+            if chevronTrails { countText(iconSize: iconSize, glyphInset: glyphInset) }
             Image(systemName: "chevron.down")
                 .frame(width: buttonFrame)
                 .overlay(alignment: .top) {
@@ -341,14 +346,7 @@ struct TabCountCell: View {
                         .opacity(hasBackgroundActivity ? 1 : 0)
                         .allowsHitTesting(false)
                 }
-            Text("\(count)")
-                .font(Font(TabCountCellMetrics.font(
-                    size: iconSize,
-                    name: appearance.tabCountFontName
-                )))
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, glyphInset)
+            if !chevronTrails { countText(iconSize: iconSize, glyphInset: glyphInset) }
         }
         // Hover and open share the same rounded glyph-sized highlight, inside
         // the cell's gaps. Opening changes its colour, not its bounds.
@@ -376,5 +374,16 @@ struct TabCountCell: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TabSheetFormat.localized("tabBar.collapsedHeader.accessibilityLabel", "Show all tabs"))
         .accessibilityValue(TabSheetFormat.tabsFooter(count: count))
+    }
+
+    private func countText(iconSize: CGFloat, glyphInset: CGFloat) -> some View {
+        Text("\(count)")
+            .font(Font(TabCountCellMetrics.font(
+                size: iconSize,
+                name: appearance.tabCountFontName
+            )))
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, glyphInset)
     }
 }

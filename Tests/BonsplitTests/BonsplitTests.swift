@@ -2101,6 +2101,13 @@ final class BonsplitTests: XCTestCase {
         XCTAssertEqual(segments.right, 0, accuracy: 0.0001)
     }
 
+    func testCollapsedHeaderCloseGlyphSitsADividerGapFromTheTrailingDivider() {
+        let appearance = BonsplitConfiguration.Appearance()
+        let padding = CollapsedHeaderMetrics.closeTrailingPadding(appearance: appearance)
+        let glyphInset = (SimplifiedTabGeometry.closeHitSize.width - appearance.splitToolbarButtonIconSize) / 2
+        XCTAssertEqual(padding + glyphInset, TabCountCellMetrics.dividerGap, accuracy: 0.0001)
+    }
+
     func testUnreadPulseBreathesBetweenFaintAndFullerOnOnePeriod() {
         let period = PaneUnreadPulse.period
         XCTAssertEqual(PaneUnreadPulse.opacity(at: 0), PaneUnreadPulse.minimumOpacity, accuracy: 0.0001)

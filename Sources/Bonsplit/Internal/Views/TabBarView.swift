@@ -280,6 +280,15 @@ enum CollapsedTabAccessibility {
     }
 }
 
+enum CollapsedHeaderMetrics {
+    /// Space after the collapsed header's close slot, so its glyph sits a
+    /// divider's gap from the block's trailing divider.
+    static func closeTrailingPadding(appearance: BonsplitConfiguration.Appearance) -> CGFloat {
+        let glyphInset = max(0, (SimplifiedTabGeometry.closeHitSize.width - appearance.splitToolbarButtonIconSize) / 2)
+        return max(0, TabCountCellMetrics.dividerGap - glyphInset)
+    }
+}
+
 struct CollapsedTabCloseButton: View {
     let tab: TabItem
     let pane: PaneState
@@ -1371,27 +1380,8 @@ struct TabBarView<TrailingAccessory: View>: View {
             .frame(height: blockHeight)
             .background { if let fill { Color(nsColor: fill) } }
 
-            // Focused headers keep their close; inactive headers reveal it
-            // on hover. Its fixed slot keeps the title still, and the Button
-            // takes its own click ahead of the header's sheet-opening tap.
-            // The count cell draws its own leading separator.
-            Group {
-                if let tab = activeTab, !tab.isPinned, isFocused || isHoveringTabBar {
-                    CollapsedTabCloseButton(
-                        tab: tab,
-                        pane: pane,
-                        controller: controller,
-                        appearance: appearance,
-                        hitSize: CGSize(width: SimplifiedTabGeometry.closeHitSize.width, height: blockHeight),
-                        ink: ink
-                    )
-                } else {
-                    Color.clear
-                }
-            }
-            .frame(width: SimplifiedTabGeometry.closeHitSize.width, height: blockHeight)
-            .background { if let fill { Color(nsColor: fill) } }
-
+            // The count cell draws its own leading separator. Its number
+            // leads, so the close sits directly right of the chevron.
             TabCountCell(
                 count: pane.tabs.count,
                 hasBackgroundActivity: hasBackgroundActivity,
@@ -1400,13 +1390,33 @@ struct TabBarView<TrailingAccessory: View>: View {
                 isHovered: isHoveringTabBar,
                 appearance: appearance,
                 height: blockHeight,
-                // The block's trailing divider follows, not a toolbar button.
-                trailingGap: TabCountCellMetrics.dividerGap
+                chevronTrails: true
             )
             // hitTest returns nil, so this does not swallow the header's tap.
             .background(CollapsedSheetTrailingAnchorReader { view in
                 noteCountCellAnchor(view)
             })
+
+            // Focused headers keep their close; inactive headers reveal it
+            // on hover. Its fixed slot keeps the chevron still, and the Button
+            // takes its own click ahead of the header's sheet-opening tap.
+            // The trailing padding leaves the glyph a divider's gap from the
+            // block's trailing divider, as the count cell's number had.
+            Group {
+                if let tab = activeTab, !tab.isPinned, isFocused || isHoveringTabBar {
+                    CollapsedTabCloseButton(
+                        tab: tab,
+                        pane: pane,
+                        controller: controller,
+                        appearance: appearance,
+                        hitSize: CGSize(width: SimplifiedTabGeometry.closeHitSize.width, height: blockHeight)
+                    )
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(width: SimplifiedTabGeometry.closeHitSize.width, height: blockHeight)
+            .padding(.trailing, CollapsedHeaderMetrics.closeTrailingPadding(appearance: appearance))
         }
         .frame(height: blockHeight)
         .background(isHoveringTabBar || isBlockLinked ? palette.blockHover : palette.block)
