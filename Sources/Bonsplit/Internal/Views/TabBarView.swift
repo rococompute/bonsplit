@@ -1813,17 +1813,8 @@ struct TabBarView<TrailingAccessory: View>: View {
         let canClosePane = controller.allPaneIds.count > 1
             || controller.configuration.allowCloseLastPane
         HStack(spacing: 2) {
-            SplitToolbarButton(
-                systemImage: "plus",
-                tooltip: tooltips.newTab,
-                appearance: appearance
-            ) {
-                controller.requestNewTab(kind: "newTab", inPane: pane.id)
-            }
-
-            // Separate the count/new-tab controls from terminal/browser creation.
-            splitButtonsGroupSeparator
-
+            // c12: no new-tab plus; the tab count cell (just left of this row)
+            // sits in the creation group with terminal and globe.
             SplitToolbarButton(
                 systemImage: "terminal",
                 tooltip: tooltips.newTerminal,

@@ -105,10 +105,6 @@ struct TabControlsRow: View {
         let tooltips = appearance.splitButtonTooltips
         let canClosePane = controller.allPaneIds.count > 1
             || controller.configuration.allowCloseLastPane
-        SplitToolbarButton(systemImage: "plus", tooltip: tooltips.newTab, appearance: appearance) {
-            controller.requestNewTab(kind: "newTab", inPane: pane.id)
-            afterAction()
-        }
         SplitToolbarButton(systemImage: "xmark", tooltip: tooltips.closePane, appearance: appearance, isEnabled: canClosePane) {
             controller.requestClosePane(pane.id)
             afterAction()
