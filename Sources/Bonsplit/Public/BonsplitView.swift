@@ -112,7 +112,7 @@ public struct DefaultEmptyPaneView: View {
 
     public var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: "doc.text")
+            Image(c12Symbol: "doc.text")
                 .font(.c12(size: 48))
                 .foregroundStyle(.tertiary)
 

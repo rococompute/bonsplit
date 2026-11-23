@@ -67,7 +67,7 @@ struct TabControlsRow: View {
             Button(tooltips.closePane) { controller.requestClosePane(pane.id); afterAction() }
                 .disabled(!canClosePane)
         } label: {
-            Image(systemName: "ellipsis")
+            Image(c12Symbol: "ellipsis")
                 .font(.c12(size: 12, weight: .semibold))
                 .frame(width: appearance.splitToolbarButtonFrameSize, height: appearance.splitToolbarButtonFrameSize)
         }

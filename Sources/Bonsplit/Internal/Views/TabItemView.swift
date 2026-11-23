@@ -387,7 +387,7 @@ struct TabKindGlyph: View {
 
     var body: some View {
         let size = TabActivityMarkMetrics.visibleSize(for: .idle)
-        Image(systemName: kind.symbolName)
+        Image(c12Symbol: kind.symbolName)
             .font(.c12(size: size, weight: .regular))
             .foregroundStyle((ink ?? TabBarColors.inactiveText(for: appearance)).opacity(0.8))
             .frame(width: size, height: size)
@@ -956,7 +956,7 @@ struct TabItemView: View {
                                 RoundedRectangle(cornerRadius: 3)
                                     .stroke(iconTint.opacity(0.25), lineWidth: 1)
                             } else {
-                                Image(systemName: iconName)
+                                Image(c12Symbol: iconName)
                                     .font(.c12(size: glyphSize(for: iconName)))
                                     .foregroundStyle(iconTint)
                             }
@@ -1000,7 +1000,7 @@ struct TabItemView: View {
                     Button {
                         onZoomToggle()
                     } label: {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        Image(c12Symbol: "arrow.up.left.and.arrow.down.right")
                             .font(.c12(size: accessoryFontSize, weight: .semibold))
                             .foregroundStyle(
                                 isZoomHovered
@@ -1257,7 +1257,7 @@ struct TabItemView: View {
                         onClose()
                     } label: {
                         // c12: the close-pane button's glyph and size.
-                        Image(systemName: "xmark")
+                        Image(c12Symbol: "xmark")
                             .font(.c12(size: appearance.splitToolbarButtonIconSize))
                             .foregroundStyle(
                                 isCloseHovered
@@ -1574,7 +1574,7 @@ struct TabItemView: View {
                             if let nsColor = NSColor(bonsplitHex: entry.hex) {
                                 Image(nsImage: tabColorSwatchImage(forHex: entry.hex, nsColor: nsColor))
                             } else {
-                                Image(systemName: "circle")
+                                Image(c12Symbol: "circle")
                             }
                         }
                     }
@@ -1727,7 +1727,7 @@ struct TabItemView: View {
             if tab.isPinned {
                 if isSelected || isHovered || isCloseHovered
                     || (!tab.isDirty && (!tab.showsNotificationBadge || tab.activityState == .waiting)) {
-                    Image(systemName: "pin.fill")
+                    Image(c12Symbol: "pin.fill")
                         .font(.c12(size: appearance.tabCloseIconSize, weight: .semibold))
                         .foregroundStyle(inactiveInk)
                         .frame(width: accessorySlotSize, height: accessorySlotSize)
@@ -1739,7 +1739,7 @@ struct TabItemView: View {
                 Button {
                     onClose()
                 } label: {
-                    Image(systemName: "xmark")
+                    Image(c12Symbol: "xmark")
                         .font(.c12(size: appearance.tabCloseIconSize, weight: .semibold))
                         .foregroundStyle(
                             isCloseHovered

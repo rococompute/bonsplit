@@ -329,7 +329,7 @@ struct CollapsedTabCloseButton: View {
             Self.close(tab: tab, pane: pane, controller: controller)
         } label: {
             // c12: the close-pane button's glyph and size.
-            Image(systemName: "xmark")
+            Image(c12Symbol: "xmark")
                 .font(.c12(size: appearance.splitToolbarButtonIconSize))
                 .foregroundStyle(
                     isHovered
@@ -2190,11 +2190,11 @@ public struct SplitToolbarButton: View {
                     Text(labelText)
                         .font(.c12(size: appearance.splitToolbarButtonIconSize, weight: .semibold))
                 } else if let tint {
-                    Image(systemName: systemImage)
+                    Image(c12Symbol: systemImage)
                         .font(.c12(size: appearance.splitToolbarButtonIconSize))
                         .foregroundStyle(tint)
                 } else {
-                    Image(systemName: systemImage)
+                    Image(c12Symbol: systemImage)
                         .font(.c12(size: appearance.splitToolbarButtonIconSize))
                 }
             }

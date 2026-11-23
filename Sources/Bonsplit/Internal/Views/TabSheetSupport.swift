@@ -332,7 +332,7 @@ struct TabCountCell: View {
         let glyphInset = TabCountCellMetrics.glyphInset(buttonFrame: buttonFrame, iconSize: iconSize)
         HStack(spacing: TabCountCellMetrics.spacing) {
             if chevronTrails { countText(iconSize: iconSize, glyphInset: glyphInset) }
-            Image(systemName: "chevron.down")
+            Image(c12Symbol: "chevron.down")
                 .frame(width: buttonFrame)
                 .overlay(alignment: .top) {
                     Circle()

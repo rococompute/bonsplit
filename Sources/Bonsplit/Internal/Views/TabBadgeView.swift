@@ -91,7 +91,7 @@ struct TabBadgeView: View {
     private func glyphContent(_ glyph: String, onTint: Bool) -> some View {
         let ink = onTint ? Color.white : foreground
         if glyph.hasPrefix("sf:") {
-            Image(systemName: String(glyph.dropFirst(3)))
+            Image(c12Symbol: String(glyph.dropFirst(3)))
                 .font(.c12(size: max(8, size * 0.7), weight: .semibold))
                 .foregroundStyle(ink)
         } else {

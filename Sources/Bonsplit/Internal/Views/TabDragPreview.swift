@@ -8,7 +8,7 @@ struct TabDragPreview: View {
     var body: some View {
         HStack(spacing: appearance.tabContentSpacing) {
             if let iconName = tab.icon {
-                Image(systemName: iconName)
+                Image(c12Symbol: iconName)
                     .font(.c12(size: appearance.tabIconSize))
                     .foregroundStyle(TabBarColors.activeText(for: appearance))
             }
