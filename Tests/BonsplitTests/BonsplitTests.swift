@@ -2101,6 +2101,15 @@ final class BonsplitTests: XCTestCase {
         XCTAssertEqual(segments.right, 0, accuracy: 0.0001)
     }
 
+    func testInactivePaneSelectedTabTopIsTheBorderHairline() {
+        var appearance = BonsplitConfiguration.Appearance()
+        appearance.tabActiveIndicatorHeight = 3
+        XCTAssertEqual(SelectedTabOutline.topThickness(focused: true, isPreview: false, appearance: appearance), 3)
+        XCTAssertEqual(SelectedTabOutline.topThickness(focused: false, isPreview: false, appearance: appearance),
+                       SelectedTabOutline.thickness(focused: false))
+        XCTAssertEqual(SelectedTabOutline.topThickness(focused: false, isPreview: true, appearance: appearance), 3)
+    }
+
     func testPaneRuleRoundsOnlyTheSidesItReaches() {
         // Selected tab flush with the leading edge: only the trailing corner rounds.
         XCTAssertEqual(

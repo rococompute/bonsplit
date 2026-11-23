@@ -283,15 +283,24 @@ struct SelectedTabOutline: View {
 
     static func thickness(focused: Bool) -> CGFloat { focused ? 2 : 1 }
 
+    /// The focused pane's selected tab carries the thick active indicator on
+    /// top. In an inactive pane the selected tab's top is the same grey
+    /// hairline as its sides and the panel border, with no indicator bar.
+    /// Hover previews keep the indicator height.
+    static func topThickness(focused: Bool, isPreview: Bool, appearance: BonsplitConfiguration.Appearance) -> CGFloat {
+        focused || isPreview ? appearance.tabActiveIndicatorHeight : thickness(focused: false)
+    }
+
     var body: some View {
         let color = tint ?? TabBarColors.paneBorder(for: appearance, focused: isFocused)
         let thickness = Self.thickness(focused: isFocused)
+        let topThickness = Self.topThickness(focused: isFocused, isPreview: tint != nil, appearance: appearance)
         Group {
             if appearance.paneCornerRadius > 0 {
                 RoundedTabOutlineShape(
                     radius: appearance.paneCornerRadius,
                     sideThickness: thickness,
-                    topThickness: appearance.tabActiveIndicatorHeight
+                    topThickness: topThickness
                 )
                 .fill(color, style: FillStyle(eoFill: true))
             } else {
@@ -301,7 +310,7 @@ struct SelectedTabOutline: View {
                         Spacer(minLength: 0)
                         color.frame(width: thickness)
                     }
-                    color.frame(height: appearance.tabActiveIndicatorHeight)
+                    color.frame(height: topThickness)
                 }
             }
         }
