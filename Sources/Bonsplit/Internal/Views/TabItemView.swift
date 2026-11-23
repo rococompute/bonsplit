@@ -793,6 +793,10 @@ struct TabItemView: View {
         (isHovered || isLinkedHover) && (!isSelected || !isFocusedPane)
     }
 
+    private var showsCloseButton: Bool {
+        (isSelected && isFocusedPane) || isHovered || isCloseHovered
+    }
+
     private var laidOutTabContent: some View {
         tabContent
             .padding(.leading, useSimplifiedTabUX ? 0 : appearance.tabHorizontalPadding)
@@ -1199,7 +1203,7 @@ struct TabItemView: View {
             trailingBadge
 
             ZStack(alignment: .topLeading) {
-                if !tab.isPinned {
+                if !tab.isPinned && showsCloseButton {
                     Button {
                         onClose()
                     } label: {
@@ -1680,10 +1684,9 @@ struct TabItemView: View {
                         .frame(width: accessorySlotSize, height: accessorySlotSize)
                         .saturation(saturation)
                 }
-            } else if !useSimplifiedTabUX && (isSelected || isHovered || isCloseHovered) {
-                // Close button (always visible on active tab, shown on hover for others).
-                // Simplified tabs render their always-visible close X in the
-                // dedicated trailing slot. Don't double up here.
+            } else if !useSimplifiedTabUX && showsCloseButton {
+                // The focused selected tab keeps its X; other tabs reveal it
+                // on hover. Simplified tabs use their dedicated trailing slot.
                 Button {
                     onClose()
                 } label: {

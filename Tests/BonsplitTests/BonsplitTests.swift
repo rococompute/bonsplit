@@ -1328,7 +1328,7 @@ final class BonsplitTests: XCTestCase {
     /// (`SimplifiedTabGeometry.closeHitSize`), not only over the "×" glyph.
     @MainActor
     func testStripTabCloseButtonHitAreaMatchesItsFrame() throws {
-        // c11 runs the simplified tab UX (always-visible ×), whose hit area is
+        // The focused selected tab keeps its close visible, with hit area
         // SimplifiedTabGeometry.closeHitSize.
         var configuration = BonsplitConfiguration()
         configuration.simplifiedTabContextMenu = true
@@ -2014,7 +2014,7 @@ final class BonsplitTests: XCTestCase {
     }
 
     @MainActor
-    func testTrailingCloseClosesUnselectedTabWithoutSelectingIt() throws {
+    func testFocusedTrailingCloseDoesNotTriggerParentSelection() throws {
         let appearance = BonsplitConfiguration.Appearance(
             tabMinWidth: 200,
             tabMaxWidth: 200,
@@ -2044,7 +2044,7 @@ final class BonsplitTests: XCTestCase {
         )
         let hostingView = NSHostingView(rootView: TabItemView(
             tab: tab,
-            isSelected: false,
+            isSelected: true,
             showsZoomIndicator: false,
             appearance: appearance,
             saturation: 1,

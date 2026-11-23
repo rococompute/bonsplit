@@ -732,10 +732,10 @@ struct TabBarView<TrailingAccessory: View>: View {
                 .background(blockFill)
                 .saturation(fill == nil ? tabBarSaturation : 1)
 
-                // The visible tab's close, at every width (as on the folded block),
-                // in a fixed slot so the title never shifts.
+                // Reserve the close slot so revealing it on an inactive
+                // header's hover never shifts the title.
                 Group {
-                    if let tab, !tab.isPinned {
+                    if let tab, !tab.isPinned, isFocused || isHoveringTabBar {
                         CollapsedTabCloseButton(
                             tab: tab,
                             pane: pane,
@@ -1354,13 +1354,12 @@ struct TabBarView<TrailingAccessory: View>: View {
             .frame(height: blockHeight)
             .background { if let fill { Color(nsColor: fill) } }
 
-            // The active tab's close stays on the block at every width, so a
-            // folded area can always close its tab without opening the sheet.
-            // A Button takes its own click ahead of the bar's tap gesture. The
-            // slot is always laid out (empty for a pinned tab) so the title
-            // never shifts. The count cell draws its own leading separator.
+            // Focused headers keep their close; inactive headers reveal it
+            // on hover. Its fixed slot keeps the title still, and the Button
+            // takes its own click ahead of the header's sheet-opening tap.
+            // The count cell draws its own leading separator.
             Group {
-                if let tab = activeTab, !tab.isPinned {
+                if let tab = activeTab, !tab.isPinned, isFocused || isHoveringTabBar {
                     CollapsedTabCloseButton(
                         tab: tab,
                         pane: pane,
