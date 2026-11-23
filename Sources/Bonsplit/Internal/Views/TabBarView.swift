@@ -2210,9 +2210,11 @@ public struct SplitToolbarButton: View {
                         .font(.system(size: max(7, appearance.splitToolbarButtonIconSize - 4), weight: .semibold).monospacedDigit())
                         .lineLimit(1)
                         .fixedSize()
-                        .foregroundStyle(Color.black.opacity(0.85))
+                        // An untinted badge fills with the glyph's own icon
+                        // colour, its digits cut out in the bar's background.
+                        .foregroundStyle(tint == nil ? TabBarColors.barBackground(for: appearance) : Color.black.opacity(0.85))
                         .padding(.horizontal, 2.5)
-                        .background(Capsule().fill(tint ?? TabBarColors.notificationBadge))
+                        .background(Capsule().fill(tint ?? TabBarColors.splitActionIcon(for: appearance, isPressed: false)))
                         .offset(x: 3, y: -1)
                         .allowsHitTesting(false)
                 }
